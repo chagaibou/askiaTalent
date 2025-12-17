@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}Vérification de l'email{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-info text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="bi bi-envelope-check mr-2"></i>Vérification de l'email
+                    </h3>
+                </div>
+
+                <div class="card-body p-5">
+                    <!-- Instructions -->
+                    <div class="text-center mb-4">
+                        <div class="mb-3">
+                            <i class="bi bi-envelope-paper text-info" style="font-size: 3rem;"></i>
+                        </div>
+                        <p class="mb-2">Un code de vérification a été envoyé à :</p>
+                        <h5 class="text-primary font-weight-bold">{{ email }}</h5>
+                        <p class="text-muted mt-3">
+                            <i class="bi bi-info-circle mr-1"></i>
+                            Entrez le code à 6 chiffres reçu par email pour activer votre compte.
+                        </p>
+                    </div>
+
+                    <!-- Messages Django -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                                <i class="bi
+                                    {% if message.tags == 'success' %}bi-check-circle
+                                    {% elif message.tags == 'error' or message.tags == 'danger' %}bi-exclamation-triangle
+                                    {% elif message.tags == 'warning' %}bi-exclamation-circle
+                                    {% else %}bi-info-circle{% endif %}
+                                "></i>
+                                {{ message }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Formulaire de vérification -->
+                    <form method="post" novalidate id="verificationForm">
+                        {% csrf_token %}
+
+                        <!-- Champ code -->
+                        <div class="form-group">
+                            <label for="id_code" class="form-label font-weight-bold">
+                                <i class="bi bi-pin-angle mr-1"></i>Code de vérification
+                            </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-123 text-muted"></i>
+                                    </span>
+                                </div>
+                                <input type="text"
+                                       name="code"
+                                       id="id_code"
+                                       class="form-control form-control-lg text-center"
+                                       placeholder="000000"
+                                       maxlength="6"
+                                       required
+                                       autofocus
+                                       style="letter-spacing: 0.5rem; font-size: 1.5rem; font-weight: bold;">
+                            </div>
+                            <small class="form-text text-muted">
+                                <i class="bi bi-clock-history mr-1"></i>
+                                Le code est valable pendant 5 minutes
+                            </small>
+                            {% if form.code.errors %}
+                                <div class="alert alert-danger mt-2 py-2 small">
+                                    {% for error in form.code.errors %}
+                                        <i class="bi bi-exclamation-circle mr-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Bouton de vérification -->
+                        <button type="submit" class="btn btn-info btn-lg btn-block mt-4 py-3" id="verifyBtn">
+                            <i class="bi bi-check-circle mr-2"></i>
+                            <span id="verifyText">Vérifier le code</span>
+                            <span id="verifySpinner" class="spinner-border spinner-border-sm d-none ml-2" role="status"></span>
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <!-- Renvoyer le code -->
+                    <div class="text-center">
+                        <p class="mb-3">
+                            <i class="bi bi-question-circle mr-1"></i>
+                            Vous n'avez pas reçu le code ?
+                        </p>
+                        <form method="post" action="{% url 'resend_verification' %}" id="resendForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="email" value="{{ user_id }}">
+                            <button type="submit" class="btn btn-outline-secondary" id="resendBtn">
+                                <i class="bi bi-arrow-clockwise mr-2"></i>
+                                <span id="resendText">Renvoyer le code</span>
+                                <span id="resendSpinner" class="spinner-border spinner-border-sm d-none ml-2" role="status"></span>
+                            </button>
+                        </form>
+                        <small class="form-text text-muted mt-2">
+                            <i class="bi bi-exclamation-triangle mr-1"></i>
+                            Vérifiez également votre dossier spam/courrier indésirable
+                        </small>
+                    </div>
+
+                    <!-- Informations -->
+                    <div class="alert alert-light border mt-4">
+                        <h6 class="alert-heading text-info">
+                            <i class="bi bi-lightbulb mr-2"></i>Pourquoi vérifier votre email ?
+                        </h6>
+                        <ul class="mb-0 small pl-3">
+                            <li>Protège votre compte contre les inscriptions frauduleuses</li>
+                            <li>Assure que vous êtes le propriétaire légitime de l'adresse email</li>
+                            <li>Permet de récupérer votre compte en cas d'oubli de mot de passe</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lien de retour -->
+            <div class="text-center mt-4">
+                <a href="{% url 'login' %}" class="text-decoration-none">
+                    <i class="bi bi-arrow-left mr-1"></i>Retour à la connexion
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles CSS additionnels -->
+<style>
+    .card {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        border-radius: 1rem 1rem 0 0 !important;
+    }
+
+    .form-control-lg {
+        border-radius: 0.5rem;
+    }
+
+    .input-group-prepend .input-group-text {
+        border-radius: 0.5rem 0 0 0.5rem;
+        border-right: none;
+    }
+
+    .input-group .form-control {
+        border-left: none;
+    }
+
+    .btn-info {
+        color: white;
+    }
+
+    .btn-info:hover {
+        background-color: #138496;
+        border-color: #117a8b;
+        color: white;
+    }
+
+    #id_code::-webkit-inner-spin-button,
+    #id_code::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    #id_code {
+        -moz-appearance: textfield;
+    }
+
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 2rem !important;
+        }
+    }
+</style>
+
+<!-- Script JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Éléments du DOM
+        const codeInput = document.getElementById('id_code');
+        const verificationForm = document.getElementById('verificationForm');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const verifyText = document.getElementById('verifyText');
+        const verifySpinner = document.getElementById('verifySpinner');
+        const resendForm = document.getElementById('resendForm');
+        const resendBtn = document.getElementById('resendBtn');
+        const resendText = document.getElementById('resendText');
+        const resendSpinner = document.getElementById('resendSpinner');
+
+        // Formatage automatique du code (uniquement chiffres)
+        codeInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+
+            // Soumettre automatiquement quand 6 chiffres sont entrés
+            if (this.value.length === 6) {
+                // Petit délai pour laisser l'utilisateur vérifier
+                setTimeout(() => {
+                    if (!verifyBtn.disabled) {
+                        verificationForm.requestSubmit();
+                    }
+                }, 300);
+            }
+        });
+
+        // Gestion de la soumission du formulaire de vérification
+        verificationForm.addEventListener('submit', function() {
+            // Validation du code
+            if (codeInput.value.length !== 6) {
+                codeInput.focus();
+                return false;
+            }
+
+            // Désactiver le bouton et afficher le spinner
+            verifyBtn.disabled = true;
+            verifyText.textContent = 'Vérification en cours...';
+            verifySpinner.classList.remove('d-none');
+        });
+
+        // Gestion de la soumission du formulaire de renvoi
+        resendForm.addEventListener('submit', function() {
+            // Désactiver le bouton et afficher le spinner
+            resendBtn.disabled = true;
+            resendText.textContent = 'Envoi en cours...';
+            resendSpinner.classList.remove('d-none');
+
+            // Réactiver après 60 secondes (pour éviter le spam)
+            setTimeout(() => {
+                resendBtn.disabled = false;
+                resendText.textContent = 'Renvoyer le code';
+                resendSpinner.classList.add('d-none');
+            }, 60000);
+        });
+
+        // Auto-focus sur le champ code
+        codeInput.focus();
+
+        // Sélection automatique du contenu du champ code au clic
+        codeInput.addEventListener('click', function() {
+            this.select();
+        });
+
+        // Auto-séparation visuelle des chiffres (optionnel)
+        codeInput.addEventListener('input', function() {
+            if (this.value.length > 0) {
+                // Ajouter un espace tous les 3 caractères (optionnel)
+                // const formatted = this.value.replace(/(\d{3})/g, '$1 ').trim();
+                // this.value = formatted;
+            }
+        });
+
+        // Compteur pour le renvoi (optionnel)
+        let resendCountdown = 60;
+        let countdownInterval;
+
+        function startResendCountdown() {
+            clearInterval(countdownInterval);
+            resendCountdown = 60;
+
+            countdownInterval = setInterval(() => {
+                if (resendCountdown > 0) {
+                    resendText.textContent = `Renvoyer (${resendCountdown}s)`;
+                    resendCountdown--;
+                } else {
+                    clearInterval(countdownInterval);
+                    resendBtn.disabled = false;
+                    resendText.textContent = 'Renvoyer le code';
+                    resendSpinner.classList.add('d-none');
+                }
+            }, 1000);
+        }
+
+        // Écouteur pour le bouton renvoyer (déclenche le compte à rebours)
+        resendBtn.addEventListener('click', function() {
+            if (!this.disabled) {
+                startResendCountdown();
+            }
+        });
+
+        // Vérifier si le bouton est déjà désactivé (après rechargement de page)
+        if (resendBtn.disabled) {
+            startResendCountdown();
+        }
+
+        // Navigation clavier
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.target === codeInput) {
+                if (codeInput.value.length === 6) {
+                    verificationForm.requestSubmit();
+                }
+            }
+        });
+
+        // Effet visuel sur le champ code
+        codeInput.addEventListener('focus', function() {
+            this.style.boxShadow = '0 0 0 0.2rem rgba(23, 162, 184, 0.25)';
+            this.style.borderColor = '#17a2b8';
+        });
+
+        codeInput.addEventListener('blur', function() {
+            this.style.boxShadow = '';
+            this.style.borderColor = '#ced4da';
+        });
+
+        // Initialiser le champ code s'il y a déjà une valeur
+        if (codeInput.value) {
+            codeInput.value = codeInput.value.replace(/[^0-9]/g, '').slice(0, 6);
+        }
+    });
+</script>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+
+<!-- Initialiser les tooltips Bootstrap -->
+<script>
+    $(function () {
+        $('[title]').tooltip();
+    });
+</script>
+{% endblock %}

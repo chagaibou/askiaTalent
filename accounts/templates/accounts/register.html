@@ -1,0 +1,597 @@
+{% extends 'base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="bi bi-person-plus mr-2"></i>Créer votre compte
+                    </h3>
+                </div>
+
+                <div class="card-body p-5">
+                    <!-- Messages Django -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                                <i class="bi
+                                    {% if message.tags == 'success' %}bi-check-circle
+                                    {% elif message.tags == 'error' or message.tags == 'danger' %}bi-exclamation-triangle
+                                    {% elif message.tags == 'warning' %}bi-exclamation-circle
+                                    {% else %}bi-info-circle{% endif %}
+                                "></i>
+                                {{ message }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Formulaire d'inscription -->
+                    <form method="post" novalidate id="registerForm">
+                        {% csrf_token %}
+
+                        <!-- Informations personnelles -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h5 class="text-primary border-bottom pb-2 mb-4">
+                                    <i class="bi bi-person-circle mr-2"></i>Informations personnelles
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Prénom -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="id_first_name" class="form-label font-weight-bold">
+                                        <i class="bi bi-person mr-1"></i>Prénom
+                                    </label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-light">
+                                                <i class="bi bi-card-heading text-muted"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text"
+                                               name="first_name"
+                                               id="id_first_name"
+                                               class="form-control {% if form.first_name.errors %}is-invalid{% endif %}"
+                                               placeholder="Votre prénom"
+                                               required
+                                               value="{{ form.first_name.value|default_if_none:'' }}">
+                                        {% if form.first_name.errors %}
+                                            <div class="invalid-feedback">
+                                                {% for error in form.first_name.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Nom -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="id_last_name" class="form-label font-weight-bold">
+                                        <i class="bi bi-person-fill mr-1"></i>Nom
+                                    </label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-light">
+                                                <i class="bi bi-card-heading text-muted"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text"
+                                               name="last_name"
+                                               id="id_last_name"
+                                               class="form-control {% if form.last_name.errors %}is-invalid{% endif %}"
+                                               placeholder="Votre nom"
+                                               required
+                                               value="{{ form.last_name.value|default_if_none:'' }}">
+                                        {% if form.last_name.errors %}
+                                            <div class="invalid-feedback">
+                                                {% for error in form.last_name.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group mb-3">
+                            <label for="id_email" class="form-label font-weight-bold">
+                                <i class="bi bi-envelope mr-1"></i>Adresse email
+                            </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-at text-muted"></i>
+                                    </span>
+                                </div>
+                                <input type="email"
+                                       name="email"
+                                       id="id_email"
+                                       class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                       placeholder="votre@email.com"
+                                       required
+                                       value="{{ form.email.value|default_if_none:'' }}">
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.email.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <small class="form-text text-muted">
+                                Vous recevrez un code de vérification à cette adresse
+                            </small>
+                        </div>
+
+                        <!-- Téléphone -->
+                        <div class="form-group mb-3">
+                            <label for="id_telephone" class="form-label font-weight-bold">
+                                <i class="bi bi-telephone mr-1"></i>Téléphone
+                            </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-phone text-muted"></i>
+                                    </span>
+                                </div>
+                                <input type="tel"
+                                       name="telephone"
+                                       id="id_telephone"
+                                       class="form-control {% if form.telephone.errors %}is-invalid{% endif %}"
+                                       placeholder="+33 1 23 45 67 89"
+                                       required
+                                       value="{{ form.telephone.value|default_if_none:'' }}">
+                                {% if form.telephone.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.telephone.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Informations supplémentaires -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h5 class="text-primary border-bottom pb-2 mb-4">
+                                    <i class="bi bi-info-circle mr-2"></i>Informations supplémentaires
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Date de naissance -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="id_date_de_naissance" class="form-label font-weight-bold">
+                                        <i class="bi bi-calendar-date mr-1"></i>Date de naissance
+                                    </label>
+                                    <input type="date"
+                                           name="date_de_naissance"
+                                           id="id_date_de_naissance"
+                                           class="form-control {% if form.date_de_naissance.errors %}is-invalid{% endif %}"
+                                           required
+                                           value="{{ form.date_de_naissance.value|default_if_none:'' }}">
+                                    {% if form.date_de_naissance.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.date_de_naissance.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+
+
+
+
+                        <!-- Lieu de résidence -->
+                        <div class="form-group mb-4">
+                            <label for="id_lieu_de_residence" class="form-label font-weight-bold">
+                                <i class="bi bi-geo-alt mr-1"></i>Lieu de résidence
+                            </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-house text-muted"></i>
+                                    </span>
+                                </div>
+                                <input type="text"
+                                       name="lieu_de_residence"
+                                       id="id_lieu_de_residence"
+                                       class="form-control {% if form.lieu_de_residence.errors %}is-invalid{% endif %}"
+                                       placeholder="Ville ou région"
+                                       required
+                                       value="{{ form.lieu_de_residence.value|default_if_none:'' }}">
+                                {% if form.lieu_de_residence.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.lieu_de_residence.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Mot de passe -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h5 class="text-primary border-bottom pb-2 mb-4">
+                                    <i class="bi bi-shield-lock mr-2"></i>Sécurité du compte
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Mot de passe -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="id_password1" class="form-label font-weight-bold">
+                                        <i class="bi bi-lock mr-1"></i>Mot de passe
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="password"
+                                               name="password1"
+                                               id="id_password1"
+                                               class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                                               placeholder="Créez un mot de passe"
+                                               required>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-secondary" type="button" id="togglePassword1">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        {% if form.password1.errors %}
+                                            <div class="invalid-feedback">
+                                                {% for error in form.password1.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="password-strength mt-2">
+                                        <div class="progress" style="height: 4px;">
+                                            <div class="progress-bar" id="password-strength-bar" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <small id="password-strength-text" class="form-text"></small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Confirmation mot de passe -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="id_password2" class="form-label font-weight-bold">
+                                        <i class="bi bi-lock-fill mr-1"></i>Confirmer le mot de passe
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="password"
+                                               name="password2"
+                                               id="id_password2"
+                                               class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                                               placeholder="Confirmez le mot de passe"
+                                               required>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-secondary" type="button" id="togglePassword2">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        {% if form.password2.errors %}
+                                            <div class="invalid-feedback">
+                                                {% for error in form.password2.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div id="password-match" class="form-text mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Conditions d'utilisation -->
+                        <div class="form-group form-check mb-4">
+                            <input type="checkbox" class="form-check-input {% if form.terms.errors %}is-invalid{% endif %}" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                J'accepte les <a href="#" class="text-decoration-none">conditions d'utilisation</a> et la <a href="#" class="text-decoration-none">politique de confidentialité</a>
+                            </label>
+                            {% if form.terms.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.terms.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg py-3" id="submitBtn">
+                                <i class="bi bi-person-plus mr-2"></i>
+                                <span id="submitText">S'inscrire</span>
+                                <span id="submitSpinner" class="spinner-border spinner-border-sm d-none ml-2" role="status"></span>
+                            </button>
+
+                            <a href="{% url 'login' %}" class="btn btn-outline-secondary mt-2">
+                                <i class="bi bi-box-arrow-in-right mr-2"></i>Déjà un compte ? Se connecter
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Information sur la vérification -->
+                    <div class="alert alert-info mt-4">
+                        <h6 class="alert-heading">
+                            <i class="bi bi-info-circle mr-2"></i>Comment ça marche ?
+                        </h6>
+                        <ol class="mb-0 small pl-3">
+                            <li>Remplissez le formulaire d'inscription</li>
+                            <li>Recevez un code de vérification par email</li>
+                            <li>Activez votre compte avec le code reçu</li>
+                            <li>Connectez-vous avec vos identifiants</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles CSS additionnels -->
+<style>
+    .card {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        border-radius: 1rem 1rem 0 0 !important;
+    }
+
+    .form-control {
+        border-radius: 0.375rem;
+    }
+
+    .input-group-prepend .input-group-text {
+        border-radius: 0.375rem 0 0 0.375rem;
+        border-right: none;
+    }
+
+    .input-group-append .btn {
+        border-radius: 0 0.375rem 0.375rem 0;
+        border-left: none;
+    }
+
+    .input-group .form-control {
+        border-left: none;
+    }
+
+    .form-check-input {
+        margin-top: 0.3rem;
+    }
+
+    .password-strength .progress {
+        background-color: #e9ecef;
+    }
+
+    select.form-control {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+    }
+
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 2rem !important;
+        }
+    }
+</style>
+
+<!-- Script JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Éléments du DOM
+        const password1 = document.getElementById('id_password1');
+        const password2 = document.getElementById('id_password2');
+        const toggleBtn1 = document.getElementById('togglePassword1');
+        const toggleBtn2 = document.getElementById('togglePassword2');
+        const strengthBar = document.getElementById('password-strength-bar');
+        const strengthText = document.getElementById('password-strength-text');
+        const matchText = document.getElementById('password-match');
+        const form = document.getElementById('registerForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitText = document.getElementById('submitText');
+        const submitSpinner = document.getElementById('submitSpinner');
+
+        // Fonction pour afficher/masquer le mot de passe
+        function togglePasswordVisibility(input, button) {
+            const icon = button.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        }
+
+        // Écouteurs pour les boutons d'affichage
+        toggleBtn1.addEventListener('click', function() {
+            togglePasswordVisibility(password1, this);
+        });
+
+        toggleBtn2.addEventListener('click', function() {
+            togglePasswordVisibility(password2, this);
+        });
+
+        // Calcul de la force du mot de passe
+        function calculatePasswordStrength(password) {
+            let score = 0;
+
+            // Longueur
+            if (password.length >= 8) score += 25;
+            if (password.length >= 12) score += 10;
+
+            // Complexité
+            if (/[a-z]/.test(password)) score += 15;
+            if (/[A-Z]/.test(password)) score += 15;
+            if (/[0-9]/.test(password)) score += 15;
+            if (/[^A-Za-z0-9]/.test(password)) score += 20;
+
+            return Math.min(100, score);
+        }
+
+        // Mise à jour de l'indicateur de force
+        function updatePasswordStrength() {
+            const password = password1.value;
+            const score = calculatePasswordStrength(password);
+
+            strengthBar.style.width = `${score}%`;
+
+            let level, color;
+            if (score < 30) {
+                level = "Faible";
+                color = "#dc3545";
+            } else if (score < 60) {
+                level = "Moyen";
+                color = "#ffc107";
+            } else if (score < 80) {
+                level = "Bon";
+                color = "#17a2b8";
+            } else {
+                level = "Excellent";
+                color = "#28a745";
+            }
+
+            strengthBar.style.backgroundColor = color;
+            strengthText.textContent = `Force : ${level}`;
+            strengthText.style.color = color;
+        }
+
+        // Vérification de la correspondance des mots de passe
+        function checkPasswordMatch() {
+            const pass1 = password1.value;
+            const pass2 = password2.value;
+
+            if (!pass1 && !pass2) {
+                matchText.innerHTML = '<small><i class="bi bi-clock mr-1"></i>Attente de saisie...</small>';
+                matchText.style.color = '#6c757d';
+                return false;
+            }
+
+            if (pass1 && pass2) {
+                if (pass1 === pass2) {
+                    matchText.innerHTML = '<small><i class="bi bi-check-circle mr-1 text-success"></i>Les mots de passe correspondent</small>';
+                    matchText.style.color = '#28a745';
+                    return true;
+                } else {
+                    matchText.innerHTML = '<small><i class="bi bi-x-circle mr-1 text-danger"></i>Les mots de passe ne correspondent pas</small>';
+                    matchText.style.color = '#dc3545';
+                    return false;
+                }
+            }
+
+            matchText.innerHTML = '<small><i class="bi bi-info-circle mr-1"></i>Confirmez votre mot de passe</small>';
+            matchText.style.color = '#6c757d';
+            return false;
+        }
+
+        // Écouteurs d'événements
+        password1.addEventListener('input', function() {
+            updatePasswordStrength();
+            checkPasswordMatch();
+        });
+
+        password2.addEventListener('input', checkPasswordMatch);
+
+        // Gestion de la soumission du formulaire
+        form.addEventListener('submit', function(e) {
+            // Validation du mot de passe
+            if (!checkPasswordMatch()) {
+                e.preventDefault();
+                alert('Les mots de passe ne correspondent pas !');
+                return;
+            }
+
+            // Validation de l'âge (minimum 18 ans)
+            const birthDate = document.getElementById('id_date_de_naissance').value;
+            if (birthDate) {
+                const today = new Date();
+                const birth = new Date(birthDate);
+                let age = today.getFullYear() - birth.getFullYear();
+                const monthDiff = today.getMonth() - birth.getMonth();
+
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                    age--;
+                }
+
+                if (age < 18) {
+                    e.preventDefault();
+                    alert('Vous devez avoir au moins 18 ans pour vous inscrire.');
+                    return;
+                }
+            }
+
+            // Validation des conditions d'utilisation
+            const terms = document.getElementById('terms');
+            if (!terms.checked) {
+                e.preventDefault();
+                alert('Veuillez accepter les conditions d\'utilisation.');
+                return;
+            }
+
+            // Désactiver le bouton et afficher le spinner
+            submitBtn.disabled = true;
+            submitText.textContent = 'Inscription en cours...';
+            submitSpinner.classList.remove('d-none');
+        });
+
+        // Auto-focus sur le premier champ
+        document.getElementById('id_first_name').focus();
+
+        // Formatage du téléphone (optionnel)
+        const phoneInput = document.getElementById('id_telephone');
+        phoneInput.addEventListener('input', function() {
+            // Supprimer tout sauf les chiffres
+            let phone = this.value.replace(/\D/g, '');
+
+            // Format français
+            if (phone.length > 0) {
+                if (phone.length <= 2) {
+                    phone = '+33 ' + phone;
+                } else if (phone.length <= 4) {
+                    phone = '+33 ' + phone.substring(2);
+                } else if (phone.length <= 6) {
+                    phone = '+33 ' + phone.substring(2, 4) + ' ' + phone.substring(4);
+                } else {
+                    phone = '+33 ' + phone.substring(2, 4) + ' ' + phone.substring(4, 6) + ' ' + phone.substring(6, 8) + ' ' + phone.substring(8, 10);
+                }
+            }
+
+            this.value = phone;
+        });
+    });
+</script>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+{% endblock %}

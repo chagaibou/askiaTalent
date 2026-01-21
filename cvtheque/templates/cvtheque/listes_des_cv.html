@@ -2,49 +2,704 @@
 {% load static %}
 
 {% block content %}
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Filtrer les Utilisateurs</h2>
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="btn-group d-flex flex-wrap justify-content-center" role="group">
-                <button type="button" class="btn btn-dark m-1" onclick="filterUsers('points')">Points</button>
-                <button type="button" class="btn btn-primary m-1" onclick="filterUsers('instat')">Instat</button>
-                <button type="button" class="btn btn-secondary m-1" onclick="filterUsers('enquetes')">Enquêtes</button>
-                <button type="button" class="btn btn-success m-1" onclick="filterUsers('recensements')">Recensements</button>
-                <button type="button" class="btn btn-warning m-1" onclick="filterUsers('sondages')">Sondages</button>
-            </div>
+<!-- Icônes Bootstrap -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="container py-4 py-lg-5">
+  <!-- En-tête -->
+  <div class="page-header mb-4 mb-lg-5">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div class="header-icon">
+            <i class="bi bi-people-fill" aria-hidden="true"></i>
+          </div>
+          <h1 class="h2 mb-0 fw-bold text-dark">CVthèque</h1>
         </div>
+        <p class="text-muted mb-0 fs-6">Recherchez et filtrez les candidats.</p>
+      </div>
+
+      <!-- Quick filters + mobile toggle -->
+      <div class="w-100 w-lg-auto d-flex align-items-center justify-content-end gap-2">
+        <div class="quick-filters-card d-flex gap-2 align-items-center p-2">
+          <!-- Quick filters (data-criteria correspond aux clés AJAX attendues) -->
+          <button class="btn btn-filter btn-filter-primary" data-criteria="points" type="button" aria-pressed="false">Top</button>
+          <button class="btn btn-filter btn-filter-secondary" data-criteria="instat" type="button" aria-pressed="false">Instat</button>
+          <button class="btn btn-filter btn-filter-success" data-criteria="enquetes" type="button" aria-pressed="false">Enquêtes</button>
+          <button class="btn btn-filter btn-filter-warning" data-criteria="recensements" type="button" aria-pressed="false">Recensements</button>
+          <button class="btn btn-filter btn-filter-dark" data-criteria="sondages" type="button" aria-pressed="false">Sondages</button>
+          <button id="btnResetAjax" class="btn btn-reset-ajax ms-2" type="button" title="Retour aux résultats serveur">Réinitialiser AJAX</button>
+        </div>
+
+        <!-- Mobile filter toggle (visible sur petits écrans) -->
+        <button id="filterToggleBtn" class="btn btn-outline-secondary d-lg-none" type="button" aria-expanded="false" aria-controls="filter-panel">
+          <i class="bi bi-filter-circle me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Filtres</span>
+        </button>
+      </div>
     </div>
-    <div class="row mt-4" id="user-list">
-        <!-- Les utilisateurs filtrés seront affichés ici -->
-    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Colonne filtres avancés (GET) -->
+    <aside class="col-12 col-lg-4">
+      <div class="filter-card" id="filter-panel" role="region" aria-label="Filtres avancés">
+        <div class="filter-card-header">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-funnel-fill text-primary" aria-hidden="true"></i>
+              <h2 class="h5 mb-0 fw-semibold">Filtres avancés</h2>
+            </div>
+            <span class="method-badge method-badge-get">GET</span>
+          </div>
+        </div>
+
+        <div class="filter-card-body">
+          <form method="get" class="vstack gap-4" novalidate>
+            <!-- Recherche globale -->
+            <div class="filter-section">
+              <label for="q" class="filter-label">
+                <i class="bi bi-search me-2" aria-hidden="true"></i> Recherche
+              </label>
+              <div class="search-input-wrapper">
+                <input id="q" name="q" type="search" class="form-control form-control-lg search-input" placeholder="Nom, prénom, email…" value="{{ filters.q|default:'' }}">
+                
+              </div>
+            </div>
+
+            <div class="filter-divider"></div>
+            <!-- Compétences -->
+            <div class="filter-section">
+              <h3 class="filter-section-title">
+                <i class="bi bi-tools me-2" aria-hidden="true"></i>Compétences
+              </h3>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="competence" class="filter-label-sm">Compétence</label>
+                  <input id="competence" name="competence" class="form-control" list="datalist-competences" placeholder="Ex: Python, Excel…" value="{{ filters.competence|default:'' }}">
+                  <datalist id="datalist-competences">
+                    {% for c in types_competence %}
+                      {% if c %}<option value="{{ c }}"></option>{% endif %}
+                    {% endfor %}
+                  </datalist>
+                  
+                </div>
+                <div class="col-12">
+                  <label for="type_competence" class="filter-label-sm">Type de compétence</label>
+                  <input id="type_competence" name="type_competence" class="form-control" placeholder="Ex: technique, soft skill…" value="{{ filters.type_competence|default:'' }}">
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-divider"></div>
+
+            <!-- Expériences -->
+            <div class="filter-section">
+              <h3 class="filter-section-title">
+                <i class="bi bi-briefcase-fill me-2" aria-hidden="true"></i>Expériences
+              </h3>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="type_experience" class="filter-label-sm">Type d'expérience</label>
+                  <select id="type_experience" name="type_experience" class="form-select">
+                    <option value=""> — Tous — </option>
+                    {% for t in types_experience %}
+                      {% if t %}
+                        <option value="{{ t }}" {% if filters.type_experience == t %}selected{% endif %}>{{ t }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label for="organisation" class="filter-label-sm">Organisation</label>
+                  <select id="organisation" name="organisation" class="form-select">
+                    <option value=""> — Toutes — </option>
+                    {% for org in organisations %}
+                      {% if org %}
+                        <option value="{{ org }}" {% if filters.organisation == org %}selected{% endif %}>{{ org }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label for="poste" class="filter-label-sm">Poste</label>
+                  <input id="poste" name="poste" class="form-control" placeholder="Ex: Enquêteur, Data analyst…" value="{{ filters.poste|default:'' }}">
+                </div>
+              </div>
+            </div>
+            <div class="filter-divider"></div>
+            <!-- Formations -->
+            <div class="filter-section">
+              <h3 class="filter-section-title">
+                <i class="bi bi-mortarboard-fill me-2" aria-hidden="true"></i>Formations
+              </h3>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="formation" class="filter-label-sm">Formation</label>
+                  <input id="formation" name="formation" class="form-control" placeholder="Ex: Statistiques, Informatique…" value="{{ filters.formation|default:'' }}">
+                </div>
+                <div class="col-12">
+                  <label for="formation_institution" class="filter-label-sm">Université / Institution</label>
+                  <input id="formation_institution" name="formation_institution" class="form-control" placeholder="Ex: Université…" value="{{ filters.formation_institution|default:'' }}">
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-divider"></div>
+
+            <!-- Langues -->
+            <div class="filter-section">
+              <h3 class="filter-section-title">
+                <i class="bi bi-translate me-2" aria-hidden="true"></i>Langues
+              </h3>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="langue" class="filter-label-sm">Langue parlée</label>
+                  <input id="langue" name="langue" class="form-control" placeholder="Ex: Français, Anglais…" value="{{ filters.langue|default:'' }}">
+                </div>
+                <div class="col-12">
+                  <label for="langue_niveau" class="filter-label-sm">Niveau de maîtrise</label>
+                  <input id="langue_niveau" name="langue_niveau" class="form-control" placeholder="Ex: Débutant, Intermédiaire, Avancé…" value="{{ filters.langue_niveau|default:'' }}">
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 pt-3">
+              <button class="btn btn-primary-custom w-100" type="submit">
+                <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Appliquer
+              </button>
+              <a class="btn btn-outline-custom w-100" href=".">
+                <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Réinitialiser
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Overlay pour panneau mobile -->
+    <div id="filterOverlay" class="filter-overlay d-none" aria-hidden="true"></div>
+
+    <!-- Colonne résultats -->
+    <main class="col-12 col-lg-8" id="results-column">
+      <div class="results-card">
+        <div class="results-card-header">
+          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-collection-fill text-primary" aria-hidden="true"></i>
+                <h2 class="h5 mb-0 fw-semibold" id="resultsTitle">Résultats</h2>
+              </div>
+              <div class="text-muted small mt-1" id="resultsSubtitle">
+                {% if candidats %}
+                  <span class="results-count">{{ candidats|length }}</span> candidat(s) trouvé(s) avec les filtres avancés.
+                {% else %}
+                  Aucun candidat trouvé avec les filtres avancés.
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+              <span class="mode-badge mode-badge-advanced" id="modeBadge">
+                <i class="bi bi-gear-fill me-1" aria-hidden="true"></i>Mode : Avancé
+              </span>
+              <div class="spinner-border spinner-border-sm text-primary d-none" role="status" aria-live="polite" aria-label="Chargement" id="ajaxSpinner">
+                <span class="visually-hidden">Chargement…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-card-body">
+          <!-- Résultats render server-side -->
+          <div id="serverResults">
+            <div class="row g-3">
+              {% for candidat in candidats %}
+                <article class="col-12">
+                  <div class="candidate-card" role="article" aria-labelledby="candidate-{{ candidat.id }}">
+                    <div class="candidate-card-body">
+                      <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                          <div class="candidate-avatar" aria-hidden="true">
+                            <span>{{ candidat.first_name|slice:":1"|upper }}{{ candidat.last_name|slice:":1"|upper }}</span>
+                          </div>
+                          <div>
+                            <h3 id="candidate-{{ candidat.id }}" class="h6 mb-1 fw-semibold text-dark">
+                              {{ candidat.first_name }} {{ candidat.last_name }}
+                            </h3>
+                            <div class="d-flex align-items-center gap-2 text-muted small">
+                              <i class="bi bi-envelope" aria-hidden="true"></i>
+                              <span class="text-break">{{ candidat.email }}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Buttons container: stacked on mobile, inline on md+ -->
+                        <div class="text-md-end d-flex align-items-center gap-2 flex-column flex-md-row align-items-md-center">
+                          <!-- Bouton Télécharger CV (Word) -->
+                          <a href="{% url 'download_cv' candidat.id %}" class="btn btn-sm btn-success w-100 w-md-auto mb-2 mb-md-0" title="Télécharger CV (Word)">
+                            <i class="bi bi-file-earmark-person-fill me-1"></i>Télécharger CV
+                          </a>
+
+                          <!-- Bouton Voir le profil -->
+                          <button
+                            class="btn btn-outline-primary btn-details d-inline-flex align-items-center gap-1 w-100 w-md-auto mb-2 mb-md-0"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#details-{{ candidat.id }}"
+                            aria-expanded="false"
+                            aria-controls="details-{{ candidat.id }}"
+                          >
+                            <span>Voir le profil</span>
+                            <i class="bi bi-chevron-down transition" aria-hidden="true"></i>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="collapse" id="details-{{ candidat.id }}">
+                        <div class="details-content mt-4">
+                          <div class="row g-3">
+                            <!-- Compétences -->
+                            <div class="col-12 col-md-6">
+                              <div class="detail-box detail-box-skills">
+                                <div class="detail-box-header">
+                                  <i class="bi bi-tools" aria-hidden="true"></i>
+                                  <span>Compétences</span>
+                                </div>
+                                <div class="detail-box-content">
+                                  <div class="d-flex flex-wrap gap-2">
+                                    {% for comp in candidat.competences.all %}
+                                      <span class="skill-badge skill-badge-primary">{{ comp.competence }}</span>
+                                      {% if comp.type_competence %}
+                                        <span class="skill-badge skill-badge-light">{{ comp.type_competence }}</span>
+                                      {% endif %}
+                                    {% empty %}
+                                      <span class="empty-state-text">
+                                        <i class="bi bi-dash-circle me-1" aria-hidden="true"></i>Aucune compétence renseignée.
+                                      </span>
+                                    {% endfor %}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <!-- Langues -->
+                            <div class="col-12 col-md-6">
+                              <div class="detail-box detail-box-languages">
+                                <div class="detail-box-header">
+                                  <i class="bi bi-translate" aria-hidden="true"></i>
+                                  <span>Langues</span>
+                                </div>
+                                <div class="detail-box-content">
+                                  <ul class="language-list">
+                                    {% for l in candidat.langues.all %}
+                                      <li>
+                                        <span class="language-name">{{ l.langue_parlee }}</span>
+                                        {% if l.niveau_maitrise %}
+                                          <span class="language-level">{{ l.niveau_maitrise }}</span>
+                                        {% endif %}
+                                      </li>
+                                    {% empty %}
+                                      <li class="empty-state-text">
+                                        <i class="bi bi-dash-circle me-1" aria-hidden="true"></i>Aucune langue renseignée.
+                                      </li>
+                                    {% endfor %}
+                                  </ul>
+                                </div>
+                              </div>
+                            </div>
+
+                            <!-- Expériences professionnelles -->
+                            <div class="col-12">
+                              <div class="detail-box detail-box-experience">
+                                <div class="detail-box-header">
+                                  <i class="bi bi-briefcase-fill" aria-hidden="true"></i>
+                                  <span>Expériences professionnelles</span>
+                                </div>
+                                <div class="detail-box-content">
+                                  <div class="table-responsive">
+                                    <table class="custom-table">
+                                      <thead>
+                                        <tr>
+                                          <th><i class="bi bi-tag me-1" aria-hidden="true"></i>Type</th>
+                                          <th><i class="bi bi-building me-1" aria-hidden="true"></i>Organisation</th>
+                                          <th><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Poste</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {% for e in candidat.experiences.all %}
+                                          <tr>
+                                            <td><span class="table-badge table-badge-type">{{ e.type_experience }}</span></td>
+                                            <td>{{ e.organisation }}</td>
+                                            <td class="fw-medium">{{ e.poste }}</td>
+                                          </tr>
+                                        {% empty %}
+                                          <tr>
+                                            <td colspan="3" class="empty-state-text text-center py-3">
+                                              <i class="bi bi-dash-circle me-1" aria-hidden="true"></i>Aucune expérience renseignée.
+                                            </td>
+                                          </tr>
+                                        {% endfor %}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <!-- Formations -->
+                            <div class="col-12">
+                              <div class="detail-box detail-box-education">
+                                <div class="detail-box-header">
+                                  <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+                                  <span>Formations</span>
+                                </div>
+                                <div class="detail-box-content">
+                                  <ul class="formation-list">
+                                    {% for f in candidat.formations.all %}
+                                      <li>
+                                        <div class="formation-item">
+                                          <i class="bi bi-award text-primary" aria-hidden="true"></i>
+                                          <div>
+                                            <span class="formation-name">{{ f.formation }}</span>
+                                            {% if f.universite_institution %}
+                                              <span class="formation-institution">{{ f.universite_institution }}</span>
+                                            {% endif %}
+                                          </div>
+                                        </div>
+                                      </li>
+                                    {% empty %}
+                                      <li class="empty-state-text">
+                                        <i class="bi bi-dash-circle me-1" aria-hidden="true"></i>Aucune formation renseignée.
+                                      </li>
+                                    {% endfor %}
+                                  </ul>
+                                </div>
+                              </div>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </article>
+              {% empty %}
+                <div class="col-12">
+                  <div class="empty-results">
+                    <div class="empty-results-icon">
+                      <i class="bi bi-search" aria-hidden="true"></i>
+                    </div>
+                    <h4>Aucun résultat trouvé</h4>
+                    <p class="text-muted">Essayez d'élargir vos critères de recherche ou de réinitialiser les filtres.</p>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Résultats AJAX (render client-side) -->
+          <div id="ajaxResults" class="d-none">
+            <div id="ajaxEmpty" class="empty-results d-none">
+              <div class="empty-results-icon">
+                <i class="bi bi-inbox" aria-hidden="true"></i>
+              </div>
+              <h4>Aucun résultat trouvé</h4>
+              <p class="text-muted">Aucun candidat ne correspond à ce filtre rapide.</p>
+            </div>
+
+            <div id="ajaxError" class="error-alert d-none" role="alert" aria-live="assertive"></div>
+
+            <div class="row g-3" id="ajaxGrid" aria-live="polite"></div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
 </div>
 
+<!-- CSS local (kept as original base styles) -->
+<style>
+/* VARIABLES */
+:root{
+  --primary-color:#4f46e5;
+  --primary-dark:#3730a3;
+  --primary-light:#eef2ff;
+  --gray-50:#f9fafb;
+  --gray-100:#f3f4f6;
+  --gray-200:#e5e7eb;
+  --gray-400:#9ca3af;
+  --gray-600:#4b5563;
+  --radius:0.5rem;
+  --radius-lg:0.75rem;
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+}
+
+/* Layout basics */
+.header-icon{ width:48px; height:48px; background:linear-gradient(135deg,var(--primary-color),var(--primary-dark)); border-radius:var(--radius-lg); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.25rem; box-shadow:var(--shadow-md); }
+.quick-filters-card{ background:#fff; border-radius:calc(var(--radius-lg)); box-shadow:var(--shadow-lg); border:1px solid var(--gray-100); display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; padding:.25rem; }
+.btn-filter{ padding:.375rem .75rem; font-size:.8125rem; font-weight:600; border-radius:var(--radius); border:none; display:inline-flex; align-items:center; gap:.5rem; }
+.btn-filter-dark{ background:#374151; color:#fff; }
+.btn-filter-primary{ background:var(--primary-color); color:#fff; }
+.btn-filter-secondary{ background:var(--gray-600); color:#fff; }
+.btn-filter-success{ background:#10b981; color:#fff; }
+.btn-filter-warning{ background:#f59e0b; color:#fff; }
+.btn-reset-ajax{ background:var(--gray-100); color:var(--gray-600); border:1px solid var(--gray-200); padding:.35rem .6rem; border-radius:var(--radius); font-weight:600; }
+
+/* cards */
+.filter-card, .results-card{ background:#fff; border-radius:calc(var(--radius-lg)); box-shadow:var(--shadow-lg); border:1px solid var(--gray-100); overflow:hidden; }
+.filter-card-header, .results-card-header{ padding:1.25rem 1.5rem; background:linear-gradient(135deg,var(--gray-50),#fff); border-bottom:1px solid var(--gray-100); }
+.filter-card-body, .results-card-body{ padding:1.5rem; }
+
+/* controls */
+.search-input{ border-radius:calc(var(--radius-lg)); border:2px solid var(--gray-200); padding:.75rem 1rem; font-size:.9375rem; }
+.form-control, .form-select{ border-radius:var(--radius); border:1px solid var(--gray-200); padding:.6rem .75rem; font-size:.875rem; }
+.btn-primary-custom{ background:linear-gradient(135deg,var(--primary-color),var(--primary-dark)); color:#fff; border:none; padding:.75rem 1.25rem; font-weight:700; border-radius:var(--radius); display:inline-flex; align-items:center; justify-content:center; }
+.btn-outline-custom{ background:#fff; color:var(--gray-600); border:1px solid var(--gray-300); padding:.75rem 1.25rem; border-radius:var(--radius); display:inline-flex; align-items:center; justify-content:center; }
+
+/* candidate card */
+.candidate-card{ background:var(--gray-50); border-radius:var(--radius-lg); border:1px solid var(--gray-100); transition:all .15s ease; }
+.candidate-card:hover{ box-shadow:var(--shadow-md); }
+.candidate-card-body{ padding:1.25rem; }
+.candidate-avatar{ width:48px; height:48px; background:linear-gradient(135deg,var(--primary-color),var(--primary-dark)); border-radius:var(--radius-lg); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:.875rem; flex-shrink:0; }
+
+/* details */
+.btn-details{ background:#fff; color:var(--gray-600); border:1px solid var(--gray-200); padding:.45rem .9rem; font-size:.8125rem; font-weight:600; border-radius:var(--radius); display:inline-flex; align-items:center; gap:.5rem; }
+.btn-details[aria-expanded="true"]{ background:var(--primary-color); color:#fff; border-color:var(--primary-color); }
+.details-content{ border-top:1px solid var(--gray-200); padding-top:1rem; }
+
+/* detail boxes */
+.detail-box{ background:#fff; border-radius:var(--radius); border:1px solid var(--gray-200); overflow:hidden; height:100%; }
+.detail-box-header{ padding:.75rem 1rem; background:var(--gray-50); border-bottom:1px solid var(--gray-100); font-weight:600; font-size:.8125rem; color:var(--gray-700); display:flex; align-items:center; gap:.5rem; }
+.detail-box-content{ padding:1rem; }
+.skill-badge{ padding:.35rem .6rem; border-radius:9999px; font-size:.75rem; font-weight:600; display:inline-flex; align-items:center; }
+.skill-badge-primary{ background:var(--primary-light); color:var(--primary-dark); }
+.skill-badge-light{ background:var(--gray-100); color:var(--gray-600); border:1px solid var(--gray-200); }
+
+/* language/formation lists */
+.language-list, .formation-list{ list-style:none; padding:0; margin:0; }
+.language-list li, .formation-list li{ padding:.5rem 0; border-bottom:1px solid var(--gray-100); display:flex; justify-content:space-between; align-items:center; }
+.language-level{ font-size:.75rem; background:#d1fae5; color:#059669; padding:.25rem .5rem; border-radius:9999px; }
+
+/* custom table responsive */
+.custom-table{ width:100%; border-collapse:collapse; }
+.custom-table thead th{ background:var(--gray-50); padding:.75rem 1rem; font-size:.75rem; font-weight:600; color:var(--gray-600); text-transform:uppercase; border-bottom:2px solid var(--gray-200); text-align:left; }
+.custom-table tbody td{ padding:.875rem 1rem; font-size:.875rem; color:var(--gray-700); border-bottom:1px solid var(--gray-100); vertical-align:middle; }
+
+/* empty / messages */
+.empty-results{ text-align:center; padding:2.5rem 1.5rem; background:var(--gray-50); border-radius:var(--radius-lg); border:2px dashed var(--gray-200); }
+.error-alert{ background:#fee2e2; color:#ef4444; padding:1rem 1.25rem; border-radius:var(--radius); border:1px solid #fecaca; display:flex; align-items:center; font-weight:600; }
+
+/* RESPONSIVE ADJUSTMENTS (base fallback; detailed responsive file loaded after) */
+@media (max-width: 991.98px) {
+  .filter-card{ position:fixed; top:0; left:-100%; width:90%; max-width:420px; height:100vh; z-index:1050; overflow-y:auto; transition:left .28s ease; border-radius:0; }
+  .filter-card.mobile-open{ left:0; }
+  .filter-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:1040; }
+  .candidate-card-body > .d-flex{ flex-direction:column !important; align-items:flex-start !important; gap:1rem; }
+  .text-md-end{ text-align:left !important; }
+  .btn-details{ width:100%; justify-content:space-between; }
+  .candidate-avatar{ margin-bottom:.25rem; }
+  .quick-filters-card{ gap:.4rem; padding:.35rem; }
+}
+
+/* Mobile table => stacked cards */
+@media (max-width:575.98px){
+  .custom-table thead{ display:none; }
+  .custom-table tbody td{ display:block; width:100%; border-bottom:0; padding:.6rem; }
+  .custom-table tbody tr{ display:block; margin-bottom:.75rem; background:#fff; border:1px solid var(--gray-100); border-radius:var(--radius); }
+  .candidate-avatar{ width:40px; height:40px; font-size:.75rem; }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none !important; }
+}
+</style>
+
+<!-- Responsive overrides (separate file loaded after inline CSS to ensure cascade) -->
+<link rel="stylesheet" href="{% static 'css/cvtheque-responsive.css' %}">
+
+<!-- SCRIPT -->
 <script>
-    function filterUsers(criteria) {
-        fetch(`/filter/${criteria}/`)
-            .then(response => response.json())
-            .then(data => {
-                const userList = document.getElementById('user-list');
-                userList.innerHTML = '';
-                const listDiv = document.createElement('div')
-                listDiv.innerHTML = `<h2>Liste des Candidats qui ont une expérience en ${criteria}</h2>`
-                userList.appendChild(listDiv);
-                data.forEach(user => {
-                    const userDiv = document.createElement('div');
-                    userDiv.className = 'col-lg-12';
-                    userDiv.innerHTML  = `
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <h5 class="card-title">email : ${user.email}</h5>
-                                <p>Nom : ${user.last_name} </p>
-                                <p>Prénom : ${user.first_name} </p>
-                            </div>
-                        </div>
-                    `;
-                    userList.appendChild(userDiv);
-                });
-            });
+(function () {
+  'use strict';
+
+  // --- DOM refs safely ---
+  const spinner = document.getElementById('ajaxSpinner');
+  const modeBadge = document.getElementById('modeBadge');
+  const resultsTitle = document.getElementById('resultsTitle');
+  const resultsSubtitle = document.getElementById('resultsSubtitle');
+  const serverResults = document.getElementById('serverResults');
+  const ajaxResults = document.getElementById('ajaxResults');
+  const ajaxGrid = document.getElementById('ajaxGrid');
+  const ajaxEmpty = document.getElementById('ajaxEmpty');
+  const ajaxError = document.getElementById('ajaxError');
+  const btnResetAjax = document.getElementById('btnResetAjax');
+  const quickButtons = Array.from(document.querySelectorAll('[data-criteria]'));
+
+  // Store original server texts
+  const serverTitle = resultsTitle ? resultsTitle.textContent : 'Résultats';
+  const serverSubtitle = resultsSubtitle ? resultsSubtitle.textContent : '';
+
+  // Simple metadata for quick filters (matching server endpoints)
+  const CRITERIA_META = {
+    points: { title: 'Classement des candidats', subtitle: 'Résultats chargés via AJAX (triés par points côté serveur).' },
+    instat: { title: 'Candidats — expérience Instat', subtitle: 'Organisation contient "instat" (AJAX).' },
+    enquetes: { title: 'Candidats — expérience Enquêtes', subtitle: 'Type d\'expérience contient "enquete" (AJAX).' },
+    recensements: { title: 'Candidats — expérience Recensements', subtitle: 'Type d\'expérience contient "recensement" (AJAX).' },
+    sondages: { title: 'Candidats — expérience Sondages', subtitle: 'Type d\'expérience contient "sondage" (AJAX).' }
+  };
+
+  // Helpers
+  function setLoading(isLoading) {
+    if (!spinner) return;
+    spinner.classList.toggle('d-none', !isLoading);
+    quickButtons.forEach(btn => btn.disabled = isLoading);
+    if (btnResetAjax) btnResetAjax.disabled = isLoading;
+  }
+
+  function setAjaxMode(on) {
+    if (serverResults) serverResults.classList.toggle('d-none', on);
+    if (ajaxResults) ajaxResults.classList.toggle('d-none', !on);
+    if (!modeBadge) return;
+    if (on) {
+      modeBadge.innerHTML = '<i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Mode : AJAX';
+      modeBadge.className = 'mode-badge mode-badge-ajax';
+    } else {
+      modeBadge.innerHTML = '<i class="bi bi-gear-fill me-1" aria-hidden="true"></i>Mode : Avancé';
+      modeBadge.className = 'mode-badge mode-badge-advanced';
     }
+  }
+
+  function clearAjaxMessages() {
+    if (ajaxEmpty) ajaxEmpty.classList.add('d-none');
+    if (ajaxError) ajaxError.classList.add('d-none');
+  }
+
+  function setActiveButton(criteria) {
+    quickButtons.forEach(btn => {
+      const active = (btn.getAttribute('data-criteria') === criteria);
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function renderUserCard(user) {
+    const col = document.createElement('div');
+    col.className = 'col-12 col-md-6 col-xl-4';
+    const card = document.createElement('div');
+    card.className = 'ajax-candidate-card';
+    const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim();
+    const initials = `${(user.first_name || '').charAt(0).toUpperCase() || ''}${(user.last_name || '').charAt(0).toUpperCase() || ''}`;
+    card.innerHTML = `
+      <div class="d-flex align-items-start gap-3">
+        <div class="candidate-avatar"><span>${initials || '?'}</span></div>
+        <div>
+          <h3 class="h6 mb-1 fw-semibold text-dark">${fullName || user.email || 'Utilisateur'}</h3>
+          <div class="d-flex align-items-center gap-2 text-muted small"><i class="bi bi-envelope"></i> ${user.email || ''}</div>
+          <div class="mt-2 small"><span class="skill-badge skill-badge-light"><i class="bi bi-database me-1"></i>Données AJAX</span></div>
+        </div>
+      </div>
+    `;
+    col.appendChild(card);
+    return col;
+  }
+
+  function renderAjaxUsers(users) {
+    if (!ajaxGrid) return;
+    ajaxGrid.innerHTML = '';
+    if (!users || !Array.isArray(users) || users.length === 0) {
+      if (ajaxEmpty) ajaxEmpty.classList.remove('d-none');
+      return;
+    }
+    users.forEach(u => {
+      ajaxGrid.appendChild(renderUserCard({ email: u.email, first_name: u.first_name, last_name: u.last_name }));
+    });
+  }
+
+  async function filterUsers(criteria) {
+    if (!criteria) return;
+    const meta = CRITERIA_META[criteria] || { title: 'Résultats', subtitle: 'Résultats chargés via AJAX.' };
+    setActiveButton(criteria);
+    setAjaxMode(true);
+    clearAjaxMessages();
+    if (resultsTitle) resultsTitle.textContent = meta.title;
+    if (resultsSubtitle) resultsSubtitle.textContent = meta.subtitle;
+    setLoading(true);
+
+    try {
+      const res = await fetch(`/filter/${criteria}/`, { method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      renderAjaxUsers(data);
+    } catch (err) {
+      if (ajaxError) {
+        ajaxError.classList.remove('d-none');
+        ajaxError.textContent = 'Une erreur est survenue lors du chargement (AJAX).';
+      }
+      if (ajaxGrid) ajaxGrid.innerHTML = '';
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function resetToServerResults() {
+    setActiveButton(null);
+    setAjaxMode(false);
+    clearAjaxMessages();
+    if (resultsTitle) resultsTitle.textContent = serverTitle;
+    if (resultsSubtitle) resultsSubtitle.textContent = serverSubtitle;
+  }
+
+  // Attach events
+  if (quickButtons.length > 0) {
+    quickButtons.forEach(btn => btn.addEventListener('click', () => filterUsers(btn.getAttribute('data-criteria'))));
+  }
+  if (btnResetAjax) btnResetAjax.addEventListener('click', resetToServerResults);
+
+  // Mobile filter panel toggle
+  (function mobileFilter() {
+    const btn = document.getElementById('filterToggleBtn');
+    const filterCard = document.querySelector('.filter-card');
+    const overlay = document.getElementById('filterOverlay');
+    if (!filterCard) return;
+
+    function openPanel() {
+      filterCard.classList.add('mobile-open');
+      if (overlay) overlay.classList.remove('d-none');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      // focus first input for keyboard users
+      const firstInput = filterCard.querySelector('input, select, button, textarea');
+      if (firstInput) firstInput.focus();
+    }
+    function closePanel() {
+      filterCard.classList.remove('mobile-open');
+      if (overlay) overlay.classList.add('d-none');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (btn) btn.focus();
+    }
+
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (filterCard.classList.contains('mobile-open')) closePanel(); else openPanel();
+      });
+    }
+    if (overlay) {
+      overlay.addEventListener('click', closePanel);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && filterCard.classList.contains('mobile-open')) closePanel();
+    });
+  })();
+
+})();
 </script>
+
+<!-- Bootstrap bundle (si non déjà inclus dans base.html, sinon supprimer) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
 {% endblock content %}

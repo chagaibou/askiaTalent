@@ -20,29 +20,36 @@ from django.contrib import admin
 from django.urls import path, include
 
 from cvtheque import views
-from accounts import views as account_views
-from django.contrib.auth.views import LoginView,PasswordChangeView,PasswordChangeDoneView
 
+from accounts import views as account_views
+from django.contrib.auth.views import LoginView, PasswordChangeView, PasswordChangeDoneView
+
+app_name = 'cvtheque'
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("",account_views.home,name="home"),
-    path('listes_cv/',views.listes_cv_view,name='listes-cv'),
+    path("", account_views.home, name="home"),
+    
+
+    path('listes_cv/', views.listes_cv_view, name='listes-cv'),
     path('filter/points/', views.filter_points, name='filter_point'),
     path('filter/instat/', views.filter_instat, name='filter_instat'),
     path('filter/enquetes/', views.filter_enquetes, name='filter-enquete'),
     path('filter/recensements/', views.filter_recensements, name='filter-recensement'),
     path('filter/sondages/', views.filter_sondages, name='filter_sondages'),
-    path("menu", views.menu_view, name='menu'),
-    path('formations/', views.formations_view, name='formations'),
-    path('formations/<int:formation_id>',views.remove_formation,name='remove-formation'),
-    path('exp_professionnelles/', views.exp_professionnelles_view, name='exp_professionnelles'),
-    path('exp_professionnelles/<int:exp_prof_id>', views.remove_exp_professionnelles, name='remove-exp-prof'),
-    path('competences/',views. competences_view, name='competences'),
-    path('competences/<int:competence_id>',views.remove_competence, name='remove-competence'),
-    path('langues/', views.langues_view, name='langues'),
-    path('langues/<int:langue_id>', views.remove_langue, name='remove-langue'),
 
+    path('menu/', views.menu_view, name='menu'),
+    path('formations/', views.formations_view, name='formations'),
+    path('formations/<int:formation_id>/', views.remove_formation, name='remove-formation'),
+    path('exp_professionnelles/', views.exp_professionnelles_view, name='exp_professionnelles'),
+    path('exp_professionnelles/<int:exp_prof_id>/', views.remove_exp_professionnelles, name='remove-exp-prof'),
+    path('competences/', views.competences_view, name='competences'),
+    path('competences/<int:competence_id>/', views.remove_competence, name='remove-competence'),
+    path('langues/', views.langues_view, name='langues'),
+    path('langues/<int:langue_id>/', views.remove_langue, name='remove-langue'),
+
+    path('cv/download/<int:candidat_id>/', views.download_cv, name='download_cv'),
+    path('cv/download_selected/', views.download_selected_cvs, name='download_selected_cvs'),
     path('register/', account_views.register_view, name='register'),
     path('verify-email/<int:user_id>/', account_views.verify_email_view, name='verify_email'),
     path('resend-verification/', account_views.resend_verification, name='resend_verification'),
@@ -51,9 +58,7 @@ urlpatterns = [
     path('forgot-password/', account_views.forgot_password_view, name='forgot_password'),
     path('reset-password/<int:user_id>/', account_views.reset_password_view, name='reset_password'),
 
-
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

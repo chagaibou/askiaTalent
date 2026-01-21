@@ -1,68 +1,753 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block content %}
-<div class="container">
-    <a href="{% url 'menu' %}" style="font-size:20px"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16">
-  <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
-</svg> Retour au Menu</a>
-    <p class="text-center">Compétences</p>
-    <!-- Button trigger modal -->
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-      Ajouter
-    </button>
+<!-- ================================================================ -->
+<!-- 🎨 STYLES PERSONNALISÉS                                          -->
+<!-- ================================================================ -->
+<!-- 📌 Tous les styles sont modifiables ici                          -->
+<!-- 🔹 Changez les couleurs des gradients pour votre charte graphique -->
+<!-- 🔹 Ajustez les border-radius pour plus/moins d'arrondi           -->
+<!-- 🔹 Modifiez les box-shadow pour l'effet d'élévation              -->
+<!-- ================================================================ -->
+<style>
+    /* ============================================================== */
+    /* 🎯 VARIABLES DE COULEURS - Modifiez ici pour changer le thème  */
+    /* ============================================================== */
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        --danger-color: #e74c3c;
+        --shadow-color: rgba(102, 126, 234, 0.25);
+    }
 
-    <table class="table table-dark mt-5">
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-       <th></th>
-       <th scope="col">competence</th>
-    </tr>
-  </thead>
-  {% for competence in competences %}
-  <tbody>
-    <tr>
-      <th scope="row"></th>
-      <td><a href="{% url 'remove-competence' competence.pk %}" style="color:red;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-  <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
-</svg></a></td>
-      <td>{{ competence.competence }}</td>
+    /* ============================================================== */
+    /* 📦 CARTE PRINCIPALE                                            */
+    /* Modifiez: border-radius, box-shadow, background                */
+    /* ============================================================== */
+    .card-modern {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px var(--shadow-color);
+        overflow: hidden;
+        background: #ffffff;
+    }
 
-    </tr>
+    /* ============================================================== */
+    /* 🎨 EN-TÊTE AVEC GRADIENT                                       */
+    /* Modifiez: var(--primary-gradient) pour changer les couleurs    */
+    /* ============================================================== */
+    .header-gradient {
+        background: var(--primary-gradient);
+        padding: 2rem;
+        position: relative;
+    }
 
-  </tbody>
-  {% endfor %}
-</table>
+    .header-gradient::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 20px;
+        background: linear-gradient(180deg, transparent, rgba(255,255,255,0.1));
+    }
 
-    <!-- Modal -->
-    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Compétences</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body">
-              <form method="post" id="myform" action="{% url 'competences' %}" >
-                  {% csrf_token %}
-                  {{ form.as_p }}
-                  <button type="submit" class="btn btn-primary">Ajouter</button>
+    /* ============================================================== */
+    /* ⬅️ LIEN RETOUR                                                 */
+    /* Modifiez: couleur, taille de police, icône                     */
+    /* ============================================================== */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.95rem;
+        padding: 8px 16px;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        margin-bottom: 1.5rem;
+    }
 
-              </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
-              </div>
+    .back-link:hover {
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
+        text-decoration: none;
+        transform: translateX(-5px);
+    }
+
+    .back-link svg {
+        margin-right: 8px;
+        transition: transform 0.3s ease;
+    }
+
+    .back-link:hover svg {
+        transform: translateX(-3px);
+    }
+
+    /* ============================================================== */
+    /* 📝 TITRE PRINCIPAL                                             */
+    /* Modifiez: font-size, font-weight, icône SVG                    */
+    /* ============================================================== */
+    .page-title {
+        color: #ffffff;
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title .icon-wrapper {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 12px;
+        margin-right: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ============================================================== */
+    /* ➕ BOUTON AJOUTER                                              */
+    /* Modifiez: gradient, padding, border-radius, animation          */
+    /* ============================================================== */
+    .btn-add-custom {
+        background: var(--success-gradient);
+        border: none;
+        border-radius: 50px;
+        padding: 14px 32px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        box-shadow: 0 8px 25px rgba(17, 153, 142, 0.35);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-transform: uppercase;
+    }
+
+    .btn-add-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(17, 153, 142, 0.45);
+        color: #fff;
+    }
+
+    .btn-add-custom:active {
+        transform: translateY(-1px);
+    }
+
+    .btn-add-custom svg {
+        margin-right: 10px;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-add-custom:hover svg {
+        transform: rotate(90deg);
+    }
+
+    /* ============================================================== */
+    /* 📊 TABLEAU MODERNE                                             */
+    /* Modifiez: couleurs d'en-tête, hover, bordures                  */
+    /* ============================================================== */
+    .table-elegant {
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table-elegant thead {
+        background: var(--dark-gradient);
+    }
+
+    .table-elegant thead th {
+        color: #fff;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1.2px;
+        padding: 1.25rem 1.5rem;
+        border: none;
+        position: relative;
+    }
+
+    .table-elegant thead th:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 20px;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .table-elegant tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #f1f3f4;
+    }
+
+    .table-elegant tbody tr:hover {
+        background: linear-gradient(90deg, #f8f9ff 0%, #fff 100%);
+        transform: scale(1.005);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+    }
+
+    .table-elegant tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .table-elegant tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    /* ============================================================== */
+    /* 🔢 BADGE NUMÉRO                                                */
+    /* Modifiez: taille, couleurs, forme                              */
+    /* ============================================================== */
+    .number-badge {
+        background: var(--primary-gradient);
+        color: #fff;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    /* ============================================================== */
+    /* 🗑️ BOUTON SUPPRIMER                                            */
+    /* Modifiez: couleur, taille, animation hover                     */
+    /* ============================================================== */
+    .btn-delete-modern {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: 2px solid #fee2e2;
+        background: #fef2f2;
+        color: var(--danger-color);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+    }
+
+    .btn-delete-modern:hover {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: #fff;
+        transform: scale(1.1) rotate(-5deg);
+        box-shadow: 0 8px 20px rgba(231, 76, 60, 0.35);
+    }
+
+    /* ============================================================== */
+    /* 📛 NOM DE COMPÉTENCE                                           */
+    /* Modifiez: police, couleur, taille                              */
+    /* ============================================================== */
+    .competence-text {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .competence-text::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        background: var(--success-gradient);
+        border-radius: 50%;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    /* ============================================================== */
+    /* 📭 ÉTAT VIDE (Aucune compétence)                               */
+    /* Modifiez: icône, textes, couleurs                              */
+    /* ============================================================== */
+    .empty-state-modern {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+    }
+
+    .empty-state-modern .icon-empty {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state-modern .icon-empty svg {
+        color: #6366f1;
+    }
+
+    .empty-state-modern h5 {
+        color: #4a5568;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state-modern p {
+        color: #718096;
+        margin-bottom: 0;
+    }
+
+    /* ============================================================== */
+    /* 📊 PIED DE CARTE - STATISTIQUES                                */
+    /* Modifiez: couleur de fond, texte, icône                        */
+    /* ============================================================== */
+    .card-footer-stats {
+        background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+        border-top: 1px solid #e2e8f0;
+        padding: 1.25rem 2rem;
+    }
+
+    .stats-badge {
+        background: var(--primary-gradient);
+        color: #fff;
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .stats-badge svg {
+        margin-right: 8px;
+    }
+
+    /* ============================================================== -->
+    /* 🪟 MODAL PERSONNALISÉE                                         -->
+    /* Modifiez: couleurs, padding, animations                        -->
+    /* ============================================================== -->*/
+    .modal-modern .modal-content {
+        border: none;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-modern .modal-header {
+        background: var(--primary-gradient);
+        border: none;
+        padding: 1.75rem 2rem;
+    }
+
+    .modal-modern .modal-title {
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .modal-modern .modal-title svg {
+        margin-right: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px;
+        border-radius: 10px;
+    }
+
+    .modal-modern .close {
+        color: #fff;
+        opacity: 0.8;
+        text-shadow: none;
+        font-size: 1.5rem;
+        padding: 1rem;
+        margin: -1rem -1rem -1rem auto;
+    }
+
+    .modal-modern .close:hover {
+        opacity: 1;
+    }
+
+    .modal-modern .modal-body {
+        padding: 2rem;
+    }
+
+    /* 🔹 Style du formulaire Django dans la modal */
+    .modal-modern .modal-body p {
+        margin-bottom: 1.25rem;
+    }
+
+    .modal-modern .modal-body label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .modal-modern .modal-body input[type="text"],
+    .modal-modern .modal-body textarea,
+    .modal-modern .modal-body select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .modal-modern .modal-body input[type="text"]:focus,
+    .modal-modern .modal-body textarea:focus,
+    .modal-modern .modal-body select:focus {
+        border-color: #667eea;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+    }
+
+    .modal-modern .modal-footer {
+        border-top: 1px solid #e5e7eb;
+        padding: 1.5rem 2rem;
+        background: #f9fafb;
+    }
+
+    /* ============================================================== */
+    /* 🔘 BOUTONS DE LA MODAL                                         */
+    /* Modifiez: couleurs, tailles, effets                            */
+    /* ============================================================== */
+    .btn-modal-cancel {
+        background: #e5e7eb;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 600;
+        color: #4b5563;
+        transition: all 0.3s ease;
+    }
+
+    .btn-modal-cancel:hover {
+        background: #d1d5db;
+        color: #374151;
+    }
+
+    .btn-modal-submit {
+        background: var(--success-gradient);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 28px;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-modal-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+        color: #fff;
+    }
+
+    /* ============================================================== */
+    /* ✨ ANIMATION D'ENTRÉE                                          */
+    /* Modifiez: durée, type d'animation                              */
+    /* ============================================================== */
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-slide-up {
+        animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* ============================================================== */
+    /* 📱 RESPONSIVE DESIGN                                           */
+    /* Adaptations pour mobile et tablette                            */
+    /* ============================================================== */
+    @media (max-width: 768px) {
+        .header-gradient {
+            padding: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+        }
+
+        .page-title .icon-wrapper {
+            padding: 10px;
+            margin-right: 12px;
+        }
+
+        .btn-add-custom {
+            width: 100%;
+            justify-content: center;
+            margin-top: 1rem;
+            padding: 12px 24px;
+        }
+
+        .table-elegant thead th,
+        .table-elegant tbody td {
+            padding: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .number-badge {
+            width: 30px;
+            height: 30px;
+            font-size: 0.75rem;
+        }
+
+        .btn-delete-modern {
+            width: 36px;
+            height: 36px;
+        }
+
+        .modal-modern .modal-body,
+        .modal-modern .modal-footer {
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<!-- ================================================================ -->
+<!-- 🏗️ CONTENEUR PRINCIPAL                                          -->
+<!-- Container Bootstrap avec espacement vertical                     -->
+<!-- Modifiez: py-4 py-lg-5 pour ajuster l'espacement                 -->
+<!-- ================================================================ -->
+<div class="container py-4 py-lg-5">
+
+    <!-- ============================================================ -->
+    <!-- 📦 CARTE PRINCIPALE MODERNE                                  -->
+    <!-- Contient tout le contenu de la page                          -->
+    <!-- Modifiez: .card-modern pour changer le style global          -->
+    <!-- ============================================================ -->
+    <div class="card card-modern animate-slide-up">
+
+        <!-- ======================================================== -->
+        <!-- 🎨 EN-TÊTE DE LA CARTE                                   -->
+        <!-- Contient: lien retour, titre, bouton ajouter             -->
+        <!-- Modifiez: .header-gradient pour changer le dégradé       -->
+        <!-- ======================================================== -->
+        <div class="header-gradient">
+
+            <!-- 🔹 Lien de retour au menu -->
+            <!-- Modifiez: icône SVG, texte, URL Django conservée -->
+            <a href="{% url 'menu' %}" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5z"/>
+                </svg>
+                Retour au Menu
+            </a>
+
+            <!-- 🔹 Ligne avec titre et bouton -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+
+                <!-- 📝 Titre de la page avec icône -->
+                <!-- Modifiez: texte, icône SVG, couleur -->
+                <h1 class="page-title mb-3 mb-md-0">
+                    <span class="icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M9.669.864 8 0 6.331.864l-1.858.282-.842 1.68-1.337 1.32L2.6 6l-.306 1.854 1.337 1.32.842 1.68 1.858.282L8 12l1.669-.864 1.858-.282.842-1.68 1.337-1.32L13.4 6l.306-1.854-1.337-1.32-.842-1.68L9.669.864zm1.196 1.193.684 1.365 1.086 1.072L12.387 6l.248 1.506-1.086 1.072-.684 1.365-1.51.229L8 10.874l-1.355-.702-1.51-.229-.684-1.365-1.086-1.072L3.614 6l-.249-1.506 1.087-1.072.684-1.365 1.51-.229L8 1.126l1.356.702 1.509.229z"/>
+                            <path d="M4 11.794V16l4-1 4 1v-4.206l-2.018.306L8 13.126 6.018 12.1 4 11.794z"/>
+                        </svg>
+                    </span>
+                    Mes Compétences
+                </h1>
+
+                <!-- ================================================ -->
+                <!-- ➕ BOUTON AJOUTER UNE COMPÉTENCE                 -->
+                <!-- Déclenche la modal Bootstrap                     -->
+                <!-- Modifiez: .btn-add-custom, texte, icône          -->
+                <!-- ================================================ -->
+                <button type="button" 
+                        class="btn btn-add-custom" 
+                        data-toggle="modal" 
+                        data-target="#exampleModal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                    </svg>
+                    Ajouter
+                </button>
+
+            </div>
         </div>
-      </div>
+
+        <!-- ======================================================== -->
+        <!-- 📋 CORPS DE LA CARTE - CONTENU PRINCIPAL                 -->
+        <!-- Affiche le tableau ou l'état vide                        -->
+        <!-- ======================================================== -->
+        <div class="card-body p-0">
+
+            {% if competences %}
+            <!-- ==================================================== -->
+            <!-- 📊 TABLEAU DES COMPÉTENCES                           -->
+            <!-- Modifiez: .table-elegant pour le style du tableau    -->
+            <!-- ==================================================== -->
+            <div class="table-responsive">
+                <table class="table table-elegant">
+
+                    <!-- 🔹 En-tête du tableau -->
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 80px;">#</th>
+                            <th class="text-center" style="width: 100px;">Action</th>
+                            <th>Compétence</th>
+                        </tr>
+                    </thead>
+
+                    <!-- 🔹 Corps du tableau avec boucle Django -->
+                    <tbody>
+                        {% for competence in competences %}
+                        <tr>
+                            <!-- Numéro avec badge stylisé -->
+                            <td class="text-center">
+                                <span class="number-badge">{{ forloop.counter }}</span>
+                            </td>
+
+                            <!-- ============================================ -->
+                            <!-- 🗑️ BOUTON SUPPRIMER                          -->
+                            
+                            <!-- Modifiez: .btn-delete-modern pour le style   -->
+                            <!-- ============================================ -->
+                            <td class="text-center">
+                                <a href="{% url 'remove-competence' competence.pk %}" 
+                                   class="btn-delete-modern"
+                                   title="Supprimer cette compétence"
+                                   onclick="return confirm('⚠️ Voulez-vous vraiment supprimer cette compétence ?');">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                                        <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                                    </svg>
+                                </a>
+                            </td>
+
+                            <!-- Nom de la compétence -->
+                            <td>
+                                <span class="competence-text">{{ competence.competence }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+            <!-- ==================================================== -->
+            <!-- 📭 ÉTAT VIDE - Aucune compétence trouvée             -->
+            <!-- S'affiche quand la liste est vide                    -->
+            <!-- Modifiez: icône, textes, couleurs                    -->
+            <!-- ==================================================== -->
+            <div class="empty-state-modern">
+                <div class="icon-empty">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828l.645-1.937zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.734 1.734 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69a1.734 1.734 0 0 0-1.097-1.097l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.734 1.734 0 0 0 3.407 2.31l.387-1.162zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.156 1.156 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.156 1.156 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732L10.863.1z"/>
+                    </svg>
+                </div>
+                <h5>Aucune compétence enregistrée</h5>
+                <p>Cliquez sur "Ajouter" pour créer votre première compétence !</p>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- 📊 PIED DE CARTE - STATISTIQUES                          -->
+        <!-- Affiche le compteur de compétences                       -->
+        <!-- Modifiez: .card-footer-stats, .stats-badge               -->
+        <!-- ======================================================== -->
+        {% if competences %}
+        <div class="card-footer-stats">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <span class="text-muted mb-2 mb-md-0">
+                    Gérez vos compétences professionnelles
+                </span>
+                <span class="stats-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                    </svg>
+                    {{ competences|length }} compétence{{ competences|length|pluralize }}
+                </span>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 🪟 MODAL D'AJOUT DE COMPÉTENCE                               -->
+    <!-- Modal Bootstrap 4 avec design personnalisé                   -->
+    <!-- ⚠️ IMPORTANT: Formulaire Django conservé intégralement       -->
+    <!-- ============================================================ -->
+    <div class="modal fade modal-modern" 
+         id="exampleModal" 
+         tabindex="-1" 
+         aria-labelledby="exampleModalLabel" 
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <!-- 🔹 En-tête de la modal avec gradient -->
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                        </svg>
+                        Nouvelle Compétence
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <!-- ================================================ -->
+                <!-- 📝 FORMULAIRE DJANGO                             -->
+                <!-- ⚠️ NE PAS MODIFIER cette section                 -->
+                <!-- -    -->
+                <!-- ================================================ -->
+                <form method="post" id="myform" action="{% url 'competences' %}">
+                    {% csrf_token %}
+
+                    <div class="modal-body">
+                        {{ form.as_p }}
+                    </div>
+
+                    <!-- 🔹 Pied de modal avec boutons d'action -->
+                    <div class="modal-footer">
+                        <button type="button" 
+                                class="btn btn-modal-cancel" 
+                                data-dismiss="modal">
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-modal-submit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="mr-2" viewBox="0 0 16 16">
+                                <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
+                            </svg>
+                            Enregistrer
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
     </div>
 
 </div>
 {% endblock content %}
-
-
-
-

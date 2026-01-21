@@ -69,9 +69,12 @@ class UserManager(BaseUserManager):
 
 
 
+
 class User(AbstractUser):
     email = models.EmailField(unique=True)
-
+    # --- AJOUTEZ CETTE LIGNE ---
+    objects = UserManager()
+    points = models.IntegerField(default=0, verbose_name="Points de profil") #ajouter un point
     # 3. Vos champs personnalisés
     date_de_naissance = models.DateField(default=timezone.now)
     telephone = models.CharField(max_length=15, unique=True)

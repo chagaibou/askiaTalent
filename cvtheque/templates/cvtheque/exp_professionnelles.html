@@ -1,80 +1,663 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block content %}
-<div class="container">
-    <a href="{% url 'menu' %}" style="font-size:20px"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16">
-  <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
-</svg> Retour au Menu</a>
-    <p class="text-center">Expériences Professionnelles</p>
-    <!-- Button trigger modal -->
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-      Ajouter
-    </button>
 
-    <table class="table table-dark mt-5">
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-        <th></th>
-       <th scope="col">organisation</th>
-      <th scope="col">Poste</th>
-      <th scope="col">type</th>
-      <th scope="col">Fin</th>
-      <th scope="col">Attestation</th>
-    </tr>
-  </thead>
-  {% for exp in exp_prof %}
-  <tbody>
-    <tr>
-      <th scope="row"></th>
-      <td><a href="{% url 'remove-exp-prof' exp.pk %}" style="color:red;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-  <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
-</svg></a></td>
-      <td>{{ exp.organisation }}</td>
-      <td>{{ exp.poste }}</td>
-      <td>{{ exp.type_experience }}</td>
-      <td>{{ exp.datedebut }}</td>
-      <td>{{ exp.datefin }}</td>
-       <td>
-          <a href="{{ exp.attestation.url }}" style="color:red;" target="_blank">lien pour télécharger</a>
-      </td>
-    </tr>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     🎨 STYLES PERSONNALISÉS
+     ═══════════════════════════════════════════════════════════════════════════
+     📝 Vous pouvez modifier ici :
+        - Les couleurs principales (--primary-gradient, --accent-color)
+        - Les ombres (--card-shadow)
+        - Les arrondis (--border-radius)
+        - Les transitions (--transition-speed)
+═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --accent-color: #667eea;
+        --accent-hover: #5a67d8;
+        --danger-color: #e53e3e;
+        --danger-hover: #c53030;
+        --success-color: #48bb78;
+        --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        --border-radius: 16px;
+        --transition-speed: 0.3s;
+    }
 
-  </tbody>
-  {% endfor %}
-</table>
+    /* 🔹 Animation d'entrée douce */
+    .fade-in {
+        animation: fadeInUp 0.6s ease-out;
+    }
 
-    <!-- Modal -->
-    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Expériences Professionnelles</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 
-          <div class="modal-body">
-                 <form method="post" action="{% url 'exp_professionnelles' %}" enctype="multipart/form-data" >
-               {% csrf_token %}
-                 {{ form.as_p }}
+    /* 🔹 Carte principale */
+    .main-card {
+        background: #ffffff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--card-shadow);
+        border: none;
+        overflow: hidden;
+    }
 
-                 <button type="submit" class="btn btn-primary">Ajouter</button>
+    /* 🔹 En-tête de carte avec dégradé */
+    .card-header-gradient {
+        background: var(--primary-gradient);
+        padding: 1.75rem 2rem;
+        border: none;
+    }
 
-             </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
-             </div>
+    .card-header-gradient h2 {
+        color: #ffffff;
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.5rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
 
+    .card-header-gradient .header-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+    }
+
+    .card-header-gradient .header-icon svg {
+        width: 24px;
+        height: 24px;
+        fill: #ffffff;
+    }
+
+    /* 🔹 Bouton retour stylisé */
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #4a5568;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 0.75rem 1.25rem;
+        border-radius: 50px;
+        background: #f7fafc;
+        border: 2px solid #e2e8f0;
+        transition: all var(--transition-speed) ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-back:hover {
+        background: var(--accent-color);
+        color: #ffffff;
+        border-color: var(--accent-color);
+        text-decoration: none;
+        transform: translateX(-5px);
+    }
+
+    .btn-back svg {
+        transition: transform var(--transition-speed) ease;
+    }
+
+    .btn-back:hover svg {
+        transform: translateX(-3px);
+    }
+
+    /* 🔹 Bouton Ajouter principal */
+    .btn-add {
+        background: var(--primary-gradient);
+        border: none;
+        padding: 0.875rem 1.75rem;
+        font-weight: 600;
+        font-size: 1rem;
+        border-radius: 50px;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all var(--transition-speed) ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        color: #ffffff;
+    }
+
+    .btn-add:active {
+        transform: translateY(0);
+    }
+
+    .btn-add svg {
+        transition: transform var(--transition-speed) ease;
+    }
+
+    .btn-add:hover svg {
+        transform: rotate(90deg);
+    }
+
+    /* 🔹 Tableau moderne */
+    .table-modern {
+        margin-bottom: 0;
+    }
+
+    .table-modern thead {
+        background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+    }
+
+    .table-modern thead th {
+        border: none;
+        padding: 1.25rem 1rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #a0aec0;
+        vertical-align: middle;
+    }
+
+    .table-modern tbody tr {
+        transition: all var(--transition-speed) ease;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .table-modern tbody tr:hover {
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        transform: scale(1.01);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-modern tbody td {
+        padding: 1.25rem 1rem;
+        vertical-align: middle;
+        color: #2d3748;
+        font-weight: 500;
+        border: none;
+    }
+
+    .table-modern tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    /* 🔹 Bouton de suppression */
+    .btn-delete {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #fff5f5;
+        border: 2px solid #fed7d7;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--danger-color);
+        transition: all var(--transition-speed) ease;
+    }
+
+    .btn-delete:hover {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: #ffffff;
+        transform: scale(1.1);
+    }
+
+    .btn-delete svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* 🔹 Badge pour le type d'expérience */
+    .badge-type {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        background: linear-gradient(135deg, #e9d8fd 0%, #d6bcfa 100%);
+        color: #553c9a;
+    }
+
+    /* 🔹 Lien de téléchargement */
+    .btn-download {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+        color: #276749;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: all var(--transition-speed) ease;
+    }
+
+    .btn-download:hover {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: #ffffff;
+        text-decoration: none;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+    }
+
+    /* 🔹 Modal redesignée */
+    .modal-modern .modal-content {
+        border: none;
+        border-radius: var(--border-radius);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+
+    .modal-modern .modal-header {
+        background: var(--primary-gradient);
+        border: none;
+        padding: 1.5rem 2rem;
+    }
+
+    .modal-modern .modal-title {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .modal-modern .modal-title svg {
+        width: 24px;
+        height: 24px;
+        fill: #ffffff;
+    }
+
+    .modal-modern .close {
+        color: #ffffff;
+        opacity: 0.8;
+        text-shadow: none;
+        font-size: 1.75rem;
+        transition: all var(--transition-speed) ease;
+    }
+
+    .modal-modern .close:hover {
+        opacity: 1;
+        transform: rotate(90deg);
+    }
+
+    .modal-modern .modal-body {
+        padding: 2rem;
+    }
+
+    .modal-modern .modal-footer {
+        border-top: 1px solid #e2e8f0;
+        padding: 1.25rem 2rem;
+        background: #f7fafc;
+    }
+
+    /* 🔹 Style du formulaire dans la modal */
+    .modal-modern .modal-body p {
+        margin-bottom: 1.25rem;
+    }
+
+    .modal-modern .modal-body label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .modal-modern .modal-body input,
+    .modal-modern .modal-body select,
+    .modal-modern .modal-body textarea {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all var(--transition-speed) ease;
+    }
+
+    .modal-modern .modal-body input:focus,
+    .modal-modern .modal-body select:focus,
+    .modal-modern .modal-body textarea:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+
+    /* 🔹 Boutons de la modal */
+    .btn-submit-modal {
+        background: var(--primary-gradient);
+        border: none;
+        padding: 0.875rem 2rem;
+        font-weight: 600;
+        border-radius: 50px;
+        color: #ffffff;
+        transition: all var(--transition-speed) ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-submit-modal:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        color: #ffffff;
+    }
+
+    .btn-close-modal {
+        padding: 0.875rem 1.5rem;
+        font-weight: 600;
+        border-radius: 50px;
+        background: #edf2f7;
+        border: none;
+        color: #4a5568;
+        transition: all var(--transition-speed) ease;
+    }
+
+    .btn-close-modal:hover {
+        background: #e2e8f0;
+        color: #2d3748;
+    }
+
+    /* 🔹 État vide (aucune expérience) */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #a0aec0;
+    }
+
+    .empty-state svg {
+        width: 80px;
+        height: 80px;
+        fill: #cbd5e0;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h4 {
+        color: #4a5568;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    /* 🔹 Responsive */
+    @media (max-width: 768px) {
+        .card-header-gradient {
+            padding: 1.25rem 1rem;
+        }
+        
+        .card-header-gradient h2 {
+            font-size: 1.2rem;
+        }
+        
+        .table-modern thead th,
+        .table-modern tbody td {
+            padding: 1rem 0.75rem;
+            font-size: 0.85rem;
+        }
+        
+        .btn-add {
+            width: 100%;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .header-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     📦 CONTENEUR PRINCIPAL
+     ═══════════════════════════════════════════════════════════════════════════
+     📝 Container Bootstrap avec animation d'entrée
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="container py-4 fade-in">
+    
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         🔙 BOUTON RETOUR
+         ═══════════════════════════════════════════════════════════════════════
+         📝 Modifiable :
+            - Texte du bouton
+            - Icône SVG
+            - URL de destination 
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <a href="{% url 'menu' %}" class="btn-back">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5z"/>
+        </svg>
+        Retour au Menu
+    </a>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         🎴 CARTE PRINCIPALE
+         ═══════════════════════════════════════════════════════════════════════
+         📝 Contient l'en-tête, les actions et le tableau
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <div class="card main-card">
+        
+        <!-- ═══════════════════════════════════════════════════════════════════
+             📌 EN-TÊTE DE LA CARTE
+             ═══════════════════════════════════════════════════════════════════
+             📝 Modifiable :
+                - Titre de la section
+                - Icône (SVG dans header-icon)
+                - Couleur du dégradé (voir --primary-gradient dans :root)
+        ═══════════════════════════════════════════════════════════════════ -->
+        <div class="card-header-gradient">
+            <div class="d-flex justify-content-between align-items-center flex-wrap header-actions">
+                <div class="d-flex align-items-center">
+                    <div class="header-icon">
+                        <!-- Icône mallette/travail -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+                            <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1h-3zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5zm1.886 6.914L15 7.151V12.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V7.15l6.614 1.764a1.5 1.5 0 0 0 .772 0zM1.5 4h13a.5.5 0 0 1 .5.5v1.616l-6.871 1.832a.5.5 0 0 1-.258 0L1 6.116V4.5a.5.5 0 0 1 .5-.5z"/>
+                        </svg>
+                    </div>
+                    <h2 class="mb-0">Expériences Professionnelles</h2>
+                </div>
+                
+                <!-- ═══════════════════════════════════════════════════════════
+                     ➕ BOUTON AJOUTER
+                     ═══════════════════════════════════════════════════════════
+                     📝 Modifiable :
+                        - Texte du bouton
+                        - Icône SVG
+                        - Couleur (voir .btn-add dans les styles)
+                ═══════════════════════════════════════════════════════════ -->
+                <button type="button" class="btn btn-add mt-2 mt-md-0" data-toggle="modal" data-target="#exampleModal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                    </svg>
+                    Ajouter une expérience
+                </button>
+            </div>
         </div>
-      </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             📊 CORPS DE LA CARTE - TABLEAU
+             ═══════════════════════════════════════════════════════════════════
+             📝 Contient le tableau des expériences avec données Django
+        ═══════════════════════════════════════════════════════════════════ -->
+        <div class="card-body p-0">
+            
+            <!-- ═══════════════════════════════════════════════════════════════
+                 📋 TABLEAU DES EXPÉRIENCES
+                 ═══════════════════════════════════════════════════════════════
+                 📝 Modifiable :
+                    - Colonnes du tableau (th)
+                    - Styles des cellules (voir .table-modern)
+                    - Couleurs des badges et boutons
+            ═══════════════════════════════════════════════════════════════ -->
+            <div class="table-responsive">
+                <table class="table table-modern mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">Action</th>
+                            <th>Organisation</th>
+                            <th>Poste</th>
+                            <th>Type</th>
+                            <th>Date début</th>
+                            <th>Date fin</th>
+                            <th>Attestation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- ═══════════════════════════════════════════════════
+                             🔄 BOUCLE DJANGO - LIGNES DU TABLEAU
+                             ═══════════════════════════════════════════════════
+                             📝 Variables Django disponibles :
+                                - exp.organisation
+                                - exp.poste
+                                - exp.type_experience
+                                - exp.datedebut
+                                - exp.datefin
+                                - exp.attestation.url
+                                - exp.pk (pour la suppression)
+                        ═══════════════════════════════════════════════════ -->
+                        {% for exp in exp_prof %}
+                        <tr>
+                            <!-- 🗑️ Bouton de suppression -->
+                            <td>
+                                <a href="{% url 'remove-exp-prof' exp.pk %}" 
+                                   class="btn-delete" 
+                                   title="Supprimer cette expérience"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette expérience ?');">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                                        <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                                    </svg>
+                                </a>
+                            </td>
+                            
+                            <!-- 📍 Organisation -->
+                            <td>
+                                <strong>{{ exp.organisation }}</strong>
+                            </td>
+                            
+                            <!-- 💼 Poste -->
+                            <td>{{ exp.poste }}</td>
+                            
+                            <!-- 🏷️ Type d'expérience (avec badge) -->
+                            <td>
+                                <span class="badge-type">{{ exp.type_experience }}</span>
+                            </td>
+                            
+                            <!-- 📅 Date de début -->
+                            <td>{{ exp.datedebut }}</td>
+                            
+                            <!-- 📅 Date de fin -->
+                            <td>{{ exp.datefin }}</td>
+                            
+                            <!-- 📎 Lien attestation -->
+                            <td>
+                                <a href="{{ exp.attestation.url }}" 
+                                   class="btn-download" 
+                                   target="_blank"
+                                   title="Télécharger l'attestation">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                                    </svg>
+                                    Télécharger
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <!-- ═══════════════════════════════════════════════════
+                             📭 ÉTAT VIDE - AUCUNE EXPÉRIENCE
+                             ═══════════════════════════════════════════════════
+                             📝 Affiché quand la liste est vide
+                        ═══════════════════════════════════════════════════ -->
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+                                        <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1h-3zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5zm1.886 6.914L15 7.151V12.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V7.15l6.614 1.764a1.5 1.5 0 0 0 .772 0zM1.5 4h13a.5.5 0 0 1 .5.5v1.616l-6.871 1.832a.5.5 0 0 1-.258 0L1 6.116V4.5a.5.5 0 0 1 .5-.5z"/>
+                                    </svg>
+                                    <h4>Aucune expérience professionnelle</h4>
+                                    <p class="mb-0">Cliquez sur "Ajouter une expérience" pour commencer.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-
 </div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     🪟 MODAL D'AJOUT D'EXPÉRIENCE
+     ═══════════════════════════════════════════════════════════════════════════
+     📝 Modifiable :
+        - Titre de la modal
+        - Icône dans le header
+        - Texte des boutons
+        - Le formulaire Django reste intact 
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal fade modal-modern" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            
+            <!-- 📌 En-tête de la modal -->
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                    </svg>
+                    Nouvelle Expérience Professionnelle
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <!-- 📝 Corps de la modal avec formulaire Django -->
+            <div class="modal-body">
+                <!-- ═══════════════════════════════════════════════════════════
+                     📋 FORMULAIRE DJANGO
+                     ═══════════════════════════════════════════════════════════
+                     📝 IMPORTANT : Ne pas modifier la structure du formulaire
+                        : rendu automatique du formulaire
+                        - action : URL Django de soumission
+                ═══════════════════════════════════════════════════════════ -->
+                <form method="post" action="{% url 'exp_professionnelles' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Rendu du formulaire Django -->
+                    {{ form.as_p }}
+                    
+                    <!-- Espacement avant le bouton -->
+                    <div class="mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-submit-modal">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" class="mr-2">
+                                <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576 6.636 10.07Zm6.787-8.201L1.591 6.602l4.339 2.76 7.494-7.493Z"/>
+                            </svg>
+                            Enregistrer l'expérience
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 📌 Pied de page de la modal -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-close-modal" data-dismiss="modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="mr-2">
+                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                    </svg>
+                    Annuler
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock content %}
-
-
-

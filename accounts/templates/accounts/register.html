@@ -8,11 +8,34 @@
     <div class="row justify-content-center">
         <div class="col-md-10 col-lg-8">
             <div class="card border-0 shadow-lg">
-                <div class="card-header bg-primary text-white text-center py-4">
-                    <h3 class="mb-0">
-                        <i class="bi bi-person-plus mr-2"></i>Créer votre compte
-                    </h3>
-                </div>
+                            <div class="card-header auth-header text-center position-relative overflow-hidden">
+                        
+                        <!-- Décor flou -->
+                        <span class="header-blur blur-1"></span>
+                        <span class="header-blur blur-2"></span>
+
+                        <!-- Icône centrale -->
+                        <div class="auth-icon mx-auto mb-3">
+                            <i class="bi bi-person-plus"></i>
+                        </div>
+
+                        <h3 class="auth-title mb-2">
+                            Créer votre compte
+                        </h3>
+
+                        <p class="auth-subtitle mb-0">
+                            Rejoignez-nous en quelques secondes
+                        </p>
+
+                        <!-- Vague décorative -->
+                        <svg class="header-wave" viewBox="0 0 1440 90" preserveAspectRatio="none">
+                            <path fill="#ffffff" fill-opacity="1"
+                                d="M0,40 C120,60 240,20 360,25 480,30 600,70 720,65 840,60 960,30 1080,25 1200,20 1320,40 1440,35 L1440,0 L0,0 Z">
+                            </path>
+                        </svg>
+
+                    </div>
+
 
                 <div class="card-body p-5">
                     <!-- Messages Django -->
@@ -50,7 +73,7 @@
                             <!-- Prénom -->
                             <div class="col-md-6 mb-3">
                                 <div class="form-group">
-                                    <label for="id_first_name" class="form-label font-weight-bold">
+                                    <label for="id_first_name" class="text-danger">*
                                         <i class="bi bi-person mr-1"></i>Prénom
                                     </label>
                                     <div class="input-group">
@@ -81,7 +104,7 @@
                             <div class="col-md-6 mb-3">
                                 <div class="form-group">
                                     <label for="id_last_name" class="form-label font-weight-bold">
-                                        <i class="bi bi-person-fill mr-1"></i>Nom
+                                        <i class="bi bi-person-fill mr-1 text-danger">*</i>Nom
                                     </label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
@@ -139,42 +162,42 @@
                             </small>
                         </div>
 
-                        <!-- Téléphone -->
-                        <div class="form-group mb-3">
-                            <label for="id_telephone" class="form-label font-weight-bold">
-                                <i class="bi bi-telephone mr-1"></i>Téléphone
-                            </label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bg-light">
-                                        <i class="bi bi-phone text-muted"></i>
-                                    </span>
-                                </div>
-                                <input type="tel"
-                                       name="telephone"
-                                       id="id_telephone"
-                                       class="form-control {% if form.telephone.errors %}is-invalid{% endif %}"
-                                       placeholder="+33 1 23 45 67 89"
-                                       required
-                                       value="{{ form.telephone.value|default_if_none:'' }}">
-                                {% if form.telephone.errors %}
-                                    <div class="invalid-feedback">
-                                        {% for error in form.telephone.errors %}
-                                            {{ error }}
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
-                            </div>
-                        </div>
+                                <!-- la section Téléphone -->
+        <div class="form-group mb-4">
+            <label class="form-label font-weight-bold">
+                <i class="bi bi-telephone mr-1"></i>Téléphone
+            </label>
+
+            <div class="input-group phone-group">
+                <div class="input-group-prepend">
+                    <select class="custom-select country-select">
+                        <option value="+223" selected>🇲🇱 +223</option>
+                        <option value="+33">🇫🇷 +33</option>
+                        <option value="+225">🇨🇮 +225</option>
+                        <option value="+221">🇸🇳 +221</option>
+                    </select>
+                </div>
+
+                <input type="tel"
+                    class="form-control input-modern"
+                    placeholder="61234567"
+                    required>
+            </div>
+
+            <small class="form-text text-muted">
+                Numéro sans indicatif
+            </small>
+        </div>
+
+
+
 
                         <!-- Informations supplémentaires -->
-                        <div class="row mb-4">
-                            <div class="col-md-12">
-                                <h5 class="text-primary border-bottom pb-2 mb-4">
-                                    <i class="bi bi-info-circle mr-2"></i>Informations supplémentaires
-                                </h5>
-                            </div>
-                        </div>
+                        <h5 class="section-title">
+    <i class="bi bi-person-circle"></i>
+    Informations personnelles
+</h5>
+
 
                         <div class="row">
                             <!-- Date de naissance -->
@@ -322,13 +345,14 @@
                             {% endif %}
                         </div>
 
-                        <!-- Boutons d'action -->
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary btn-lg py-3" id="submitBtn">
-                                <i class="bi bi-person-plus mr-2"></i>
-                                <span id="submitText">S'inscrire</span>
-                                <span id="submitSpinner" class="spinner-border spinner-border-sm d-none ml-2" role="status"></span>
-                            </button>
+                        <!-- Boutons d'action inscription button -->
+                        <button type="submit" class="btn btn-primary btn-lg btn-block btn-submit" id="submitBtn">
+                                    <span class="btn-bg"></span>
+                                                <i class="bi bi-person-plus mr-2"></i>
+                                    <span id="submitText">S'inscrire</span>
+                                    <span id="submitSpinner" class="spinner-border spinner-border-sm d-none ml-2"></span>
+                        </button>
+
 
                             <a href="{% url 'login' %}" class="btn btn-outline-secondary mt-2">
                                 <i class="bi bi-box-arrow-in-right mr-2"></i>Déjà un compte ? Se connecter
@@ -356,52 +380,199 @@
 
 <!-- Styles CSS additionnels -->
 <style>
-    .card {
-        border-radius: 1rem;
-        overflow: hidden;
-    }
+  .auth-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(18px);
+    border-radius: 22px;
+}
 
-    .card-header {
-        border-radius: 1rem 1rem 0 0 !important;
-    }
+.auth-header {
+    background: linear-gradient(135deg, #0d6efd, #4f8cff);
+    color: #fff;
+    border-radius: 22px 22px 0 0;
+}
 
-    .form-control {
-        border-radius: 0.375rem;
-    }
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: #0d6efd;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: .5rem;
+    margin-bottom: 1.5rem;
+}
 
-    .input-group-prepend .input-group-text {
-        border-radius: 0.375rem 0 0 0.375rem;
-        border-right: none;
-    }
+.input-modern {
+    border-radius: 12px;
+    border: 1.8px solid #e5e7eb;
+    padding: .75rem 1rem;
+    transition: all .3s ease;
+}
 
-    .input-group-append .btn {
-        border-radius: 0 0.375rem 0.375rem 0;
-        border-left: none;
-    }
+.input-modern:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 .2rem rgba(13,110,253,.15);
+}
 
-    .input-group .form-control {
-        border-left: none;
-    }
+.phone-group select {
+    border-radius: 12px 0 0 12px;
+}
 
-    .form-check-input {
-        margin-top: 0.3rem;
-    }
+.phone-group input {
+    border-radius: 0 12px 12px 0;
+}
 
-    .password-strength .progress {
-        background-color: #e9ecef;
-    }
+.btn-submit {
+    border-radius: 14px;
+    padding: 14px;
+    font-weight: 600;
+    transition: all .3s ease;
+}
 
-    select.form-control {
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        appearance: none;
-    }
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(13,110,253,.35);
+}
 
-    @media (max-width: 768px) {
-        .card-body {
-            padding: 2rem !important;
-        }
-    }
+.animate-fade-in {
+    animation: fadeIn .6s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== HEADER PREMIUM le style de 'en-tete '===== */
+.auth-header {
+    background: linear-gradient(
+        135deg,
+        #0d6efd 0%,
+        #4f46e5 45%,
+        #6366f1 100%
+    );
+    padding: 4.5rem 2rem 6rem;
+    border-radius: 22px 22px 0 0;
+    color: #fff;
+}
+
+/* Icône circulaire */
+.auth-icon {
+    width: 82px;
+    height: 82px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 15px 35px rgba(0,0,0,.25);
+}
+
+.auth-icon i {
+    font-size: 2.2rem;
+    color: #fff;
+}
+
+/* Titres */
+.auth-title {
+    font-weight: 700;
+    letter-spacing: -.5px;
+}
+
+.auth-subtitle {
+    opacity: .85;
+    font-size: .95rem;
+}
+
+/* Effets flous */
+.header-blur {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: .45;
+}
+
+.blur-1 {
+    width: 180px;
+    height: 180px;
+    background: #ffffff;
+    top: -40px;
+    left: -40px;
+}
+
+.blur-2 {
+    width: 220px;
+    height: 220px;
+    background: #60a5fa;
+    bottom: 10px;
+    right: -60px;
+}
+
+/* Vague */
+.header-wave {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 90px;
+}
+
+/* ===== BOUTON ANIMÉ PREMIUM ===== */
+.btn-submit {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 14px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    transition: all .35s ease;
+}
+
+/* Effet glow / hover */
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px rgba(13,110,253,.45);
+}
+
+/* Onde lumineuse */
+.btn-submit .btn-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,.35),
+        transparent
+    );
+    transform: translateX(-100%);
+    transition: transform .6s ease;
+}
+
+.btn-submit:hover .btn-bg {
+    transform: translateX(100%);
+}
+
+/* Animation clic */
+.btn-submit:active {
+    transform: scale(.97);
+    box-shadow: 0 6px 20px rgba(13,110,253,.35);
+}
+
+/* État loading */
+.btn-submit.loading {
+    pointer-events: none;
+    opacity: .85;
+}
+
+.btn-submit.loading i {
+    display: none;
+}
+
+.btn-submit.loading #submitText {
+    opacity: .8;
+}
 </style>
 
 <!-- Script JavaScript -->
@@ -566,30 +737,50 @@
         });
 
         // Auto-focus sur le premier champ
-        document.getElementById('id_first_name').focus();
-
-        // Formatage du téléphone (optionnel)
-        const phoneInput = document.getElementById('id_telephone');
-        phoneInput.addEventListener('input', function() {
-            // Supprimer tout sauf les chiffres
-            let phone = this.value.replace(/\D/g, '');
-
-            // Format français
-            if (phone.length > 0) {
-                if (phone.length <= 2) {
-                    phone = '+33 ' + phone;
-                } else if (phone.length <= 4) {
-                    phone = '+33 ' + phone.substring(2);
-                } else if (phone.length <= 6) {
-                    phone = '+33 ' + phone.substring(2, 4) + ' ' + phone.substring(4);
-                } else {
-                    phone = '+33 ' + phone.substring(2, 4) + ' ' + phone.substring(4, 6) + ' ' + phone.substring(6, 8) + ' ' + phone.substring(8, 10);
-                }
-            }
-
-            this.value = phone;
-        });
     });
+//section js pour le telephone
+   document.addEventListener("DOMContentLoaded", function () {
+
+    const countrySelect = document.getElementById("countryCode");
+    const phoneInput = document.getElementById("id_telephone");
+    const countryCodeInput = document.getElementById("country_code");
+
+    // Placeholders dynamiques selon le pays
+    const placeholders = {
+        "+223": "61234567",
+        "+33": "612345678",
+        "+225": "0701020304",
+        "+221": "771234567",
+        "+237": "691234567",
+        "+212": "612345678",
+        "+1": "2025550123"
+    };
+
+    function updatePhoneConfig() {
+        const code = countrySelect.value;
+        countryCodeInput.value = code;
+        phoneInput.placeholder = placeholders[code] || "Numéro de téléphone";
+    }
+
+    // Initialisation
+    updatePhoneConfig();
+
+    // Changement de pays
+    countrySelect.addEventListener("change", updatePhoneConfig);
+    // le script pour l'animations du button s'iscrire
+    document.getElementById('registerForm').addEventListener('submit', function () {
+    const btn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('submitSpinner');
+    const text = document.getElementById('submitText');
+
+    btn.classList.add('loading');
+    spinner.classList.remove('d-none');
+    text.textContent = "Création du compte...";
+});
+});
+
+
+
 </script>
 
 <!-- Bootstrap Icons -->

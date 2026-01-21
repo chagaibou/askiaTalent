@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     "accounts",
     "cvtheque",
     "bootstrap4",
+    'django_filters',
+
 
 ]
 
@@ -53,7 +55,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    'cvtheque.middleware.SuperuserRequiredMiddleware',
+    #'cvtheque.middleware.SuperuserRequiredMiddleware',
 
 ]
 
@@ -135,9 +137,9 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'  # ou votre serveur SMTP
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'chagaiboumahamadoumaiga@gmail.com'
-EMAIL_HOST_PASSWORD = 'gsap lszf jfwc aqpv'
-DEFAULT_FROM_EMAIL = 'chagaiboumahamadoumaiga@gmail.com'
+EMAIL_HOST_USER = 'bocaribrahim17@gmail.com'
+EMAIL_HOST_PASSWORD = 'eopw xqzo txlg zyyg'
+DEFAULT_FROM_EMAIL = 'bocaribrahim17@gmail.com'
 
 # Sécurité
 SECURE_BROWSER_XSS_FILTER = True

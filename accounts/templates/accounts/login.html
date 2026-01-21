@@ -49,12 +49,12 @@
                                     </span>
                                 </div>
                                 <input type="email"
-                                       name="email"
-                                       id="id_email"
-                                       class="form-control form-control-lg {% if form.email.errors %}is-invalid{% endif %}"
-                                       placeholder="votre@email.com"
-                                       required
-                                       value="{{ form.email.value|default_if_none:'' }}">
+                                        name="email"
+                                        id="id_email"
+                                        class="form-control form-control-lg {% if form.email.errors %}is-invalid{% endif %}"
+                                        placeholder="votre@email.com"
+                                        required
+                                        value="{{ form.email.value|default_if_none:'' }}">
                                 {% if form.email.errors %}
                                     <div class="invalid-feedback">
                                         {% for error in form.email.errors %}
@@ -77,11 +77,11 @@
                                     </span>
                                 </div>
                                 <input type="password"
-                                       name="password"
-                                       id="id_password"
-                                       class="form-control form-control-lg {% if form.password.errors %}is-invalid{% endif %}"
-                                       placeholder="Votre mot de passe"
-                                       required>
+                                        name="password"
+                                        id="id_password"
+                                        class="form-control form-control-lg {% if form.password.errors %}is-invalid{% endif %}"
+                                        placeholder="Votre mot de passe"
+                                        required>
                                 <div class="input-group-append">
                                     <button class="btn btn-outline-secondary" type="button" id="togglePassword">
                                         <i class="bi bi-eye"></i>

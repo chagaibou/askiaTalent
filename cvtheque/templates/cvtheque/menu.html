@@ -1,38 +1,470 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block content %}
-<div class="container">
-    <div class="row d-flex justify-content-center">
-        <p>Menu</p>
-    </div>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#menubarCollapse"
-                aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
-             <i class="fas fa-arrow-down"></i>
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="menubarCollapse">
-            <ul class="navbar-nav mr-auto">
-                <li class="nav-item">
-                    <a class="nav-link active menu-active menu-link" href="{% url 'formations' %}">Formations</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="{% url 'competences' %}" data-content-url="{% url 'competences' %}">Compétences</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="{% url 'exp_professionnelles' %}">Expériences Professionnelles</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="{% url 'langues' %}">Langues</a>
-                </li>
 
-            </ul>
+{% block content %}
+<!-- ════════════════════════════════════════════════════════════════════
+      CONTENEUR PRINCIPAL
+     - Utilise un dégradé de fond subtil pour un effet moderne
+     - py-5 : padding vertical généreux pour aérer le contenu
+     - Modifiable : changez bg-light en bg-white ou ajoutez une classe personnalisée
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div class="container-fluid bg-gradient-light py-5">
+    <div class="container">
+        
+        <!-- ════════════════════════════════════════════════════════════════════
+             🔹 EN-TÊTE DE PAGE AVEC TITRE STYLISÉ
+             - Carte avec ombre portée pour effet de profondeur
+             - Icône Font Awesome pour renforcer le visuel
+             - Modifiable : icône (fa-bars), couleurs du dégradé, texte
+             ════════════════════════════════════════════════════════════════════ -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10 col-xl-8">
+                <div class="text-center mb-4">
+                    <!-- Badge décoratif au-dessus du titre -->
+                    <span class="badge badge-pill badge-primary px-3 py-2 mb-3 shadow-sm">
+                        <i class="fas fa-compass mr-1"></i> Navigation
+                    </span>
+                    <!-- Titre principal avec style moderne -->
+                    <h2 class="display-5 font-weight-bold text-dark mb-2">
+                        <i class="fas fa-th-large text-primary mr-2"></i>
+                        Menu Principal
+                    </h2>
+                    <!-- Sous-titre descriptif -->
+                    <p class="text-muted lead mb-0">
+                        Accédez rapidement à toutes les sections de votre CVthèque
+                    </p>
+                    <!-- Ligne décorative sous le titre -->
+                    <div class="mx-auto mt-3" style="width: 80px; height: 4px; background: linear-gradient(90deg, #007bff, #6f42c1); border-radius: 2px;"></div>
+                </div>
+            </div>
         </div>
-    </nav>
-    <div class="d-flex justify-content-center mt-5">
-        <img src="{% static 'cvtheque/img/instat_image.jpg' %}" alt="Logo" class="img-fluid">
+
+        <!-- ════════════════════════════════════════════════════════════════════
+             🔹 CARTE PRINCIPALE CONTENANT LA NAVIGATION
+             - shadow-lg : ombre prononcée pour effet "flottant"
+             - border-0 : supprime la bordure par défaut
+             - rounded-lg : coins arrondis modernes
+             - Modifiable : shadow-lg → shadow-sm pour ombre plus légère
+             ════════════════════════════════════════════════════════════════════ -->
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <div class="card border-0 shadow-lg rounded-lg overflow-hidden">
+                    
+                    <!-- ════════════════════════════════════════════════════════
+                         🔹 EN-TÊTE DE LA CARTE (HEADER)
+                         - Dégradé de couleur pour un look premium
+                         - Modifiable : couleurs du gradient (primary → info, success, etc.)
+                         ════════════════════════════════════════════════════════ -->
+                    <div class="card-header border-0 py-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h5 class="mb-0 text-white font-weight-bold">
+                                <i class="fas fa-bars mr-2"></i>
+                                Sections disponibles
+                            </h5>
+                            <!-- Indicateur de statut décoratif -->
+                            <span class="badge badge-light shadow-sm">
+                                <i class="fas fa-circle text-success mr-1" style="font-size: 8px;"></i>
+                                4 sections
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- ═════════════════════════════════════════════════════
+                         🔹 CORPS DE LA CARTE - NAVIGATION
+                         - p-0 : supprime le padding pour que la navbar occupe tout l'espace
+                         - Modifiable : ajoutez p-3 ou p-4 pour plus d'espace interne
+                         ═════════════════════════════════════════════════════ -->
+                    <div class="card-body p-0">
+                        
+                        <!-- ════════════════════════════════════════════════════
+                             🔹 BARRE DE NAVIGATION BOOTSTRAP
+                             - navbar-expand-lg : collapse sur mobile, visible sur desktop
+                             - bg-white : fond blanc pour contraste
+                             - Modifiable : bg-white → bg-light pour fond gris clair
+                             ════════════════════════════════════════════════════ -->
+                        <nav class="navbar navbar-expand-lg navbar-light bg-white px-3 py-3">
+                            
+                            <!-- ════════════════════════════════════════════════
+                                 🔹 BOUTON HAMBURGER (MOBILE)
+                                 - Visible uniquement sur écrans < lg
+                                 - Animation de rotation au clic
+                                 - Modifiable : changez l'icône fa-bars
+                                 ════════════════════════════════════════════════ -->
+                            <button class="navbar-toggler border-0 shadow-sm px-3 py-2" 
+                                    type="button" 
+                                    data-toggle="collapse" 
+                                    data-target="#menubarCollapse"
+                                    aria-controls="navbarCollapse" 
+                                    aria-expanded="false" 
+                                    aria-label="Toggle navigation">
+                                <i class="fas fa-bars text-primary"></i>
+                                <span class="ml-2 text-primary font-weight-bold">Menu</span>
+                            </button>
+
+                            <!-- ════════════════════════════════════════════════
+                                 🔹 CONTENU COLLAPSIBLE DE LA NAVIGATION
+                                 - Contient tous les liens de menu
+                                 - S'affiche en ligne sur desktop, empilé sur mobile
+                                 ════════════════════════════════════════════════ -->
+                            <div class="collapse navbar-collapse" id="menubarCollapse">
+                                
+                                <!-- ════════════════════════════════════════════
+                                     🔹 LISTE DES LIENS DE NAVIGATION
+                                     - Chaque lien est stylisé comme une "carte" au survol
+                                     - Icônes Font Awesome pour identification visuelle
+                                     - Modifiable : icônes, couleurs, textes
+                                     ════════════════════════════════════════════ -->
+                                <ul class="navbar-nav w-100 justify-content-around">
+                                    
+                                    <!-- 🔸 LIEN 1 : FORMATIONS -->
+                                    <li class="nav-item mx-1 my-2 my-lg-0">
+                                        <a class="nav-link nav-link-custom active px-4 py-3 rounded-lg text-center" 
+                                           href="{% url 'formations' %}">
+                                            <div class="d-flex flex-column align-items-center">
+                                                <div class="nav-icon-wrapper mb-2">
+                                                    <i class="fas fa-graduation-cap fa-lg"></i>
+                                                </div>
+                                                <span class="nav-link-text font-weight-bold">Formations</span>
+                                                <small class="text-muted mt-1 d-none d-lg-block">Parcours académique</small>
+                                            </div>
+                                        </a>
+                                    </li>
+
+                                    <!-- 🔸 LIEN 2 : COMPÉTENCES -->
+                                    <li class="nav-item mx-1 my-2 my-lg-0">
+                                        <a class="nav-link nav-link-custom px-4 py-3 rounded-lg text-center" 
+                                           href="{% url 'competences' %}" 
+                                           data-content-url="{% url 'competences' %}">
+                                            <div class="d-flex flex-column align-items-center">
+                                                <div class="nav-icon-wrapper mb-2">
+                                                    <i class="fas fa-cogs fa-lg"></i>
+                                                </div>
+                                                <span class="nav-link-text font-weight-bold">Compétences</span>
+                                                <small class="text-muted mt-1 d-none d-lg-block">Savoir-faire</small>
+                                            </div>
+                                        </a>
+                                    </li>
+
+                                    <!-- 🔸 LIEN 3 : EXPÉRIENCES PROFESSIONNELLES -->
+                                    <li class="nav-item mx-1 my-2 my-lg-0">
+                                        <a class="nav-link nav-link-custom px-4 py-3 rounded-lg text-center" 
+                                           href="{% url 'exp_professionnelles' %}">
+                                            <div class="d-flex flex-column align-items-center">
+                                                <div class="nav-icon-wrapper mb-2">
+                                                    <i class="fas fa-briefcase fa-lg"></i>
+                                                </div>
+                                                <span class="nav-link-text font-weight-bold">Expériences</span>
+                                                <small class="text-muted mt-1 d-none d-lg-block">Parcours pro</small>
+                                            </div>
+                                        </a>
+                                    </li>
+
+                                    <!-- 🔸 LIEN 4 : LANGUES -->
+                                    <li class="nav-item mx-1 my-2 my-lg-0">
+                                        <a class="nav-link nav-link-custom px-4 py-3 rounded-lg text-center" 
+                                           href="{% url 'langues' %}">
+                                            <div class="d-flex flex-column align-items-center">
+                                                <div class="nav-icon-wrapper mb-2">
+                                                    <i class="fas fa-globe-americas fa-lg"></i>
+                                                </div>
+                                                <span class="nav-link-text font-weight-bold">Langues</span>
+                                                <small class="text-muted mt-1 d-none d-lg-block">Multilinguisme</small>
+                                            </div>
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </nav>
+                    </div>
+
+                    <!-- ════════════════════════════════════════════════════════
+                         🔹 PIED DE LA CARTE (FOOTER)
+                         - Informations complémentaires ou actions rapides
+                         - Modifiable : ajoutez des boutons, liens, texte
+                         ════════════════════════════════════════════════════════ -->
+                    <div class="card-footer bg-light border-0 py-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Sélectionnez une section pour continuer
+                            </small>
+                            <small class="text-muted">
+                                <i class="fas fa-mouse-pointer mr-1"></i>
+                                Cliquez pour naviguer
+                            </small>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════════════
+             🔹 SECTION LOGO / IMAGE
+             - Carte séparée pour le logo avec effet hover
+             - Animation de zoom au survol
+             - Modifiable : taille de l'image, effets, ombre
+             ════════════════════════════════════════════════════════════════════ -->
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-8 col-xl-6">
+                <div class="card border-0 shadow rounded-lg overflow-hidden logo-card">
+                    
+                    <!-- En-tête décoratif pour le logo -->
+                    <div class="card-header bg-white border-0 text-center py-3">
+                        <span class="badge badge-soft-primary px-3 py-2">
+                            <i class="fas fa-university mr-1"></i>
+                            Institution
+                        </span>
+                    </div>
+                    
+                    <!-- Conteneur de l'image avec effet -->
+                    <div class="card-body text-center p-4 bg-gradient-soft">
+                        <div class="logo-container">
+                            <img src="{% static 'cvtheque/img/instat_image.jpg' %}" 
+                                    alt="Logo INSTAT" 
+                                    class="img-fluid rounded-lg shadow-sm logo-image">
+                        </div>
+                    </div>
+                    
+                    <!-- Pied avec texte descriptif -->
+                    <div class="card-footer bg-white border-0 text-center py-3">
+                        <p class="text-muted mb-0 small">
+                            <i class="fas fa-award text-warning mr-1"></i>
+                            Votre partenaire pour la réussite professionnelle
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     🎨 STYLES CSS PERSONNALISÉS
+     - Tous les styles sont encapsulés dans ce bloc
+     - Compatible Bootstrap 4
+     - Modifiable : couleurs, tailles, animations, transitions
+     ══════════════════════════════════════════════════════════════════════════════ -->
+<style>
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 FOND DÉGRADÉ PRINCIPAL
+       - Dégradé subtil du gris clair au blanc
+       - Modifiable : changez les couleurs #f8f9fa et #ffffff
+       ═══════════════════════════════════════════════════════════════ */
+    .bg-gradient-light {
+        background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+        min-height: 100vh;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 FOND DÉGRADÉ DOUX (pour le logo)
+       - Utilisé comme fond décoratif
+       ═══════════════════════════════════════════════════════════════ */
+    .bg-gradient-soft {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 BADGE STYLE DOUX
+       - Version adoucie du badge primary
+       - Modifiable : couleur de fond et de texte
+       ═══════════════════════════════════════════════════════════════ */
+    .badge-soft-primary {
+        background-color: rgba(102, 126, 234, 0.15);
+        color: #667eea;
+        font-weight: 600;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 LIENS DE NAVIGATION PERSONNALISÉS
+       - Effet de carte au survol
+       - Transition fluide
+       - Modifiable : couleurs, durée de transition, ombre
+       ═══════════════════════════════════════════════════════════════ */
+    .nav-link-custom {
+        color: #495057;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        border: 2px solid transparent;
+        background-color: #f8f9fa;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Effet au survol des liens */
+    .nav-link-custom:hover {
+        color: #667eea;
+        background-color: #ffffff;
+        border-color: #667eea;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        transform: translateY(-5px);
+        text-decoration: none;
+    }
+
+    /* Style du lien actif */
+    .nav-link-custom.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #ffffff !important;
+        border-color: transparent;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.35);
+    }
+
+    .nav-link-custom.active .text-muted {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .nav-link-custom.active .nav-icon-wrapper {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 CONTENEUR D'ICÔNE DE NAVIGATION
+       - Cercle décoratif autour de l'icône
+       - Modifiable : taille (width/height), couleur de fond
+       ═══════════════════════════════════════════════════════════════ */
+    .nav-icon-wrapper {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(102, 126, 234, 0.1);
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+
+    .nav-link-custom:hover .nav-icon-wrapper {
+        background-color: rgba(102, 126, 234, 0.2);
+        transform: scale(1.1);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 CARTE LOGO - EFFETS
+       - Animation au survol
+       - Modifiable : durée et type de transition
+       ═══════════════════════════════════════════════════════════════ */
+    .logo-card {
+        transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .logo-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 IMAGE LOGO - EFFET ZOOM
+       - Zoom progressif au survol
+       - Modifiable : scale(1.05) → scale(1.1) pour plus de zoom
+       ═══════════════════════════════════════════════════════════════ */
+    .logo-container {
+        overflow: hidden;
+        border-radius: 0.5rem;
+    }
+
+    .logo-image {
+        transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        max-height: 250px;
+        object-fit: contain;
+    }
+
+    .logo-card:hover .logo-image {
+        transform: scale(1.05);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 BOUTON TOGGLER NAVBAR (MOBILE)
+       - Style amélioré pour le bouton hamburger
+       - Modifiable : couleur de fond, bordure
+       ═══════════════════════════════════════════════════════════════ */
+    .navbar-toggler {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .navbar-toggler:hover {
+        background-color: #e9ecef;
+    }
+
+    .navbar-toggler:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.25);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 ANIMATIONS D'ENTRÉE
+       - Animation fade-in au chargement
+       - Modifiable : durée (0.6s), type d'animation
+       ═══════════════════════════════════════════════════════════════ */
+    .card {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 RESPONSIVE - AJUSTEMENTS MOBILE
+       - Optimisations pour écrans < 768px
+       - Modifiable : breakpoints, espacements
+       ═══════════════════════════════════════════════════════════════ */
+    @media (max-width: 991.98px) {
+        .nav-link-custom {
+            margin-bottom: 0.5rem;
+        }
+        
+        .navbar-nav {
+            padding: 1rem 0;
+        }
+
+        .nav-icon-wrapper {
+            width: 40px;
+            height: 40px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .display-5 {
+            font-size: 1.75rem;
+        }
+        
+        .lead {
+            font-size: 1rem;
+        }
+
+        .logo-image {
+            max-height: 180px;
+        }
+    }
+
+    /* ═
+       🔹 CLASSE UTILITAIRE - ARRONDI LARGE
+       - Bootstrap 4 n'a pas rounded-lg par défaut
+       ═══════════════════════════════════════════════════════════════ */
+    .rounded-lg {
+        border-radius: 0.75rem !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       🔹 OMBRE PERSONNALISÉE PRONONCÉE
+       - Alternative à shadow-lg de Bootstrap
+       ═══════════════════════════════════════════════════════════════ */
+    .shadow-lg {
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), 0 5px 15px rgba(0, 0, 0, 0.07) !important;
+    }
+</style>
+
 {% endblock content %}
 
 <!--<script>-->

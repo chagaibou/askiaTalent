@@ -1,68 +1,562 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block content %}
-<div class="container">
-    <a href="{% url 'menu' %}" style="font-size:20px"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16">
-  <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
-</svg> Retour au Menu</a>
-    <p class="text-center">Langues</p>
-    <!-- Button trigger modal -->
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-      Ajouter
-    </button>
 
-        <table class="table table-dark mt-5">
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-      <th></th>
-       <th scope="col">Langue</th>
-       <th scope="col">Niveau de maîtrise</th>
-    </tr>
-  </thead>
-  {% for langue in langues %}
-  <tbody>
-    <tr>
-      <th scope="row"></th>
-      <td><a href="{% url 'remove-langue' langue.pk %}" style="color:red;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-  <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
-</svg></a></td>
-      <td>{{ langue.langue_parlee }}</td>
-      <td>{{ langue.niveau_maitrise }}</td>
+<!-- ============================================================
+     🎨 STYLES PERSONNALISÉS
+     ➜ Modifiez les couleurs, ombres, animations ici
+     ➜ Variables principales en haut pour personnalisation facile
+============================================================ -->
+<style>
+    /* 🔹 Variables de couleurs - Modifiez ici pour changer le thème */
+    :root {
+        --primary-gradient-start: #667eea;
+        --primary-gradient-end: #764ba2;
+        --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        --hover-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        --danger-color: #dc3545;
+        --danger-hover: #c82333;
+        --table-hover-bg: rgba(102, 126, 234, 0.08);
+        --transition-speed: 0.3s;
+    }
 
-    </tr>
+    /* 🔹 Carte principale */
+    .custom-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        transition: transform var(--transition-speed) ease;
+    }
 
-  </tbody>
-  {% endfor %}
-</table>
+    /* 🔹 En-tête avec dégradé */
+    .card-header-gradient {
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        padding: 1.5rem 2rem;
+        border: none;
+    }
 
-    <!-- Modal -->
-    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Langue</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body">
-              <form method="post" action="{% url 'langues' %}" >
-                  {% csrf_token %}
-                  {{ form.as_p }}
+    /* 🔹 Bouton retour stylisé */
+    .btn-back {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all var(--transition-speed) ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.15);
+    }
 
-                  <button type="submit" class="btn btn-primary">Ajouter</button>
+    .btn-back:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.25);
+        text-decoration: none;
+        transform: translateX(-5px);
+    }
 
-              </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
-              </div>
+    /* 🔹 Titre principal */
+    .page-title {
+        color: #fff;
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 1rem 0 0 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-title-icon {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    /* 🔹 Bouton d'ajout moderne */
+    .btn-add {
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        border: none;
+        padding: 12px 28px;
+        font-weight: 600;
+        border-radius: 50px;
+        box-shadow: var(--hover-shadow);
+        transition: all var(--transition-speed) ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-add:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.45);
+    }
+
+    /* 🔹 Table personnalisée */
+    .table-modern {
+        margin-bottom: 0;
+    }
+
+    .table-modern thead th {
+        background: linear-gradient(135deg, #f8f9fc 0%, #e9ecef 100%);
+        border: none;
+        color: #5a5c69;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        padding: 1rem 1.5rem;
+    }
+
+    .table-modern tbody td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+        border-color: #f1f1f1;
+        transition: background var(--transition-speed) ease;
+    }
+
+    .table-modern tbody tr:hover {
+        background-color: var(--table-hover-bg);
+    }
+
+    .table-modern tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* 🔹 Badge pour le niveau de langue */
+    .badge-level {
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    /* 🔹 Icône de suppression */
+    .btn-delete {
+        color: var(--danger-color);
+        background: rgba(220, 53, 69, 0.1);
+        border: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-speed) ease;
+    }
+
+    .btn-delete:hover {
+        background: var(--danger-color);
+        color: #fff;
+        transform: scale(1.1);
+    }
+
+    /* 🔹 Nom de la langue stylisé */
+    .langue-name {
+        font-weight: 600;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .langue-icon {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+    }
+
+    /* 🔹 État vide de la table */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #a0aec0;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    /* 🔹 Modal personnalisée */
+    .modal-custom .modal-content {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-custom .modal-header {
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        border: none;
+        padding: 1.5rem 2rem;
+    }
+
+    .modal-custom .modal-title {
+        color: #fff;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-custom .close {
+        color: #fff;
+        opacity: 0.8;
+        text-shadow: none;
+        transition: all var(--transition-speed) ease;
+    }
+
+    .modal-custom .close:hover {
+        opacity: 1;
+        transform: rotate(90deg);
+    }
+
+    .modal-custom .modal-body {
+        padding: 2rem;
+    }
+
+    .modal-custom .modal-footer {
+        border-top: 1px solid #f1f1f1;
+        padding: 1rem 2rem;
+        background: #f8f9fc;
+    }
+
+    /* 🔹 Styles pour le formulaire Django */
+    .modal-custom .modal-body p {
+        margin-bottom: 1.25rem;
+    }
+
+    .modal-custom .modal-body label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .modal-custom .modal-body input,
+    .modal-custom .modal-body select,
+    .modal-custom .modal-body textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        transition: all var(--transition-speed) ease;
+        font-size: 1rem;
+    }
+
+    .modal-custom .modal-body input:focus,
+    .modal-custom .modal-body select:focus,
+    .modal-custom .modal-body textarea:focus {
+        border-color: var(--primary-gradient-start);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        border: none;
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all var(--transition-speed) ease;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-cancel {
+        background: #e2e8f0;
+        color: #4a5568;
+        border: none;
+        padding: 12px 24px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all var(--transition-speed) ease;
+    }
+
+    .btn-cancel:hover {
+        background: #cbd5e0;
+        color: #2d3748;
+    }
+
+    /* 🔹 Compteur d'éléments */
+    .counter-badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    /* 🔹 Animation d'entrée */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-in {
+        animation: fadeInUp 0.5s ease forwards;
+    }
+
+    /* 🔹 Responsive - Adaptations mobiles */
+    @media (max-width: 768px) {
+        .card-header-gradient {
+            padding: 1rem 1.25rem;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+        }
+        
+        .table-modern thead th,
+        .table-modern tbody td {
+            padding: 0.75rem 1rem;
+        }
+        
+        .btn-add {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .langue-name {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+        
+        .langue-icon {
+            width: 28px;
+            height: 28px;
+        }
+    }
+</style>
+
+<!-- ============================================================
+     🏠 CONTENEUR PRINCIPAL
+     ➜ Gère les marges et le centrage de la page
+     ➜ Modifiez py-5 pour ajuster l'espacement vertical
+============================================================ -->
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-9">
+            
+            <!-- ============================================================
+                 📦 CARTE PRINCIPALE
+                 ➜ Contient tout le contenu de la page
+                 ➜ Modifiez la classe custom-card dans le CSS pour changer le style
+            ============================================================ -->
+            <div class="card custom-card animate-in">
+                
+                <!-- ============================================================
+                     🎨 EN-TÊTE DE LA CARTE (Header avec dégradé)
+                     ➜ Bouton retour + Titre + Badge compteur
+                     ➜ Modifiez --primary-gradient-start/end pour changer les couleurs
+                ============================================================ -->
+                <div class="card-header card-header-gradient">
+                    
+                    <!-- 🔹 Bouton Retour : changez l'URL et le texte ici -->
+                    <a href="{% url 'menu' %}" class="btn-back">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+                        </svg>
+                        Retour au Menu
+                    </a>
+                    
+                    <!-- 🔹 Titre de la page : changez l'icône et le texte ici -->
+                    <h1 class="page-title">
+                        <span class="page-title-icon">
+                            <!-- Icône Globe pour les langues -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm7.5-6.923c-.67.204-1.335.82-1.887 1.855A7.97 7.97 0 0 0 5.145 4H7.5V1.077zM4.09 4a9.267 9.267 0 0 1 .64-1.539 6.7 6.7 0 0 1 .597-.933A7.025 7.025 0 0 0 2.255 4H4.09zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a6.958 6.958 0 0 0-.656 2.5h2.49zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5H4.847zM8.5 5v2.5h2.99a12.495 12.495 0 0 0-.337-2.5H8.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5H4.51zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5H8.5zM5.145 12c.138.386.295.744.468 1.068.552 1.035 1.218 1.65 1.887 1.855V12H5.145zm.182 2.472a6.696 6.696 0 0 1-.597-.933A9.268 9.268 0 0 1 4.09 12H2.255a7.024 7.024 0 0 0 3.072 2.472zM3.82 11a13.652 13.652 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5H3.82zm6.853 3.472A7.024 7.024 0 0 0 13.745 12H11.91a9.27 9.27 0 0 1-.64 1.539 6.688 6.688 0 0 1-.597.933zM8.5 12v2.923c.67-.204 1.335-.82 1.887-1.855.173-.324.33-.682.468-1.068H8.5zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.65 13.65 0 0 1-.312 2.5zm2.802-3.5a6.959 6.959 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5h2.49zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7.024 7.024 0 0 0-3.072-2.472c.218.284.418.598.597.933zM10.855 4a7.966 7.966 0 0 0-.468-1.068C9.835 1.897 9.17 1.282 8.5 1.077V4h2.355z"/>
+                            </svg>
+                        </span>
+                        Langues
+                        <!-- 🔹 Badge compteur : affiche le nombre de langues -->
+                        <span class="counter-badge ml-auto">{{ langues|length }} langue{% if langues|length > 1 %}s{% endif %}</span>
+                    </h1>
+                </div>
+                
+                <!-- ============================================================
+                     📝 CORPS DE LA CARTE
+                     ➜ Contient la barre d'actions et la table des données
+                ============================================================ -->
+                <div class="card-body p-4">
+                    
+                    <!-- ============================================================
+                         ➕ BARRE D'ACTIONS
+                         ➜ Bouton pour ajouter une nouvelle langue
+                         ➜ Modifiez btn-add dans le CSS pour changer le style
+                    ============================================================ -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <p class="text-muted mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="mr-2" viewBox="0 0 16 16">
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                            </svg>
+                            Gérez vos compétences linguistiques
+                        </p>
+                        
+                        <!-- 🔹 Bouton Ajouter : ouvre la modal Bootstrap -->
+                        <button type="button" class="btn btn-primary btn-add" data-toggle="modal" data-target="#exampleModal">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                            </svg>
+                            Ajouter une langue
+                        </button>
+                    </div>
+                    
+                    <!-- ============================================================
+                         📊 TABLE DES LANGUES
+                         ➜ Affiche la liste des langues avec boucle Django
+                         ➜ Modifiez table-modern dans le CSS pour le style
+                    ============================================================ -->
+                    {% if langues %}
+                    <div class="table-responsive">
+                        <table class="table table-modern">
+                            <!-- 🔹 En-tête du tableau -->
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">Action</th>
+                                    <th>Langue</th>
+                                    <th>Niveau de maîtrise</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 🔹 Boucle Django : itère sur chaque langue -->
+                                {% for langue in langues %}
+                                <tr>
+                                    <!-- 🔹 Bouton de suppression -->
+                                    <td>
+                                        <a href="{% url 'remove-langue' langue.pk %}" 
+                                           class="btn-delete" 
+                                           title="Supprimer cette langue"
+                                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette langue ?');">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                                                <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                                            </svg>
+                                        </a>
+                                    </td>
+                                    
+                                    <!-- 🔹 Nom de la langue -->
+                                    <td>
+                                        <div class="langue-name">
+                                            <span class="langue-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                                    <path d="M4.545 6.714 4.11 8H3l1.862-5h1.284L8 8H6.833l-.435-1.286H4.545zm1.634-.736L5.5 3.956h-.049l-.679 2.022H6.18z"/>
+                                                    <path d="M0 2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3H2a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2zm7.138 9.995c.193.301.402.583.63.846-.748.575-1.673 1.001-2.768 1.292.178.217.451.635.555.867 1.125-.359 2.08-.844 2.886-1.494.777.665 1.739 1.165 2.93 1.472.133-.254.414-.673.629-.89-1.125-.253-2.057-.694-2.82-1.284.681-.747 1.222-1.651 1.621-2.757H14V8h-3v1.047h.765c-.318.844-.74 1.546-1.272 2.13a6.066 6.066 0 0 1-.415-.492 1.988 1.988 0 0 1-.94.31z"/>
+                                                </svg>
+                                            </span>
+                                            {{ langue.langue_parlee }}
+                                        </div>
+                                    </td>
+                                    
+                                    <!-- 🔹 Niveau de maîtrise avec badge coloré -->
+                                    <td>
+                                        <span class="badge badge-level badge-info">
+                                            {{ langue.niveau_maitrise }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <!-- ============================================================
+                         🔹 ÉTAT VIDE : Affiché quand aucune langue n'existe
+                         ➜ Modifiez le texte et l'icône selon vos besoins
+                    ============================================================ -->
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm7.5-6.923c-.67.204-1.335.82-1.887 1.855A7.97 7.97 0 0 0 5.145 4H7.5V1.077zM4.09 4a9.267 9.267 0 0 1 .64-1.539 6.7 6.7 0 0 1 .597-.933A7.025 7.025 0 0 0 2.255 4H4.09zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a6.958 6.958 0 0 0-.656 2.5h2.49z"/>
+                            </svg>
+                        </div>
+                        <h5 class="text-muted">Aucune langue enregistrée</h5>
+                        <p class="text-muted">Cliquez sur "Ajouter une langue" pour commencer</p>
+                    </div>
+                    {% endif %}
+                    
+                </div>
+            </div>
+            
         </div>
-      </div>
     </div>
-
 </div>
-{% endblock content %}
 
+<!-- ============================================================
+     🪟 MODAL D'AJOUT DE LANGUE
+     ➜ Formulaire Django pour ajouter une nouvelle langue
+     ➜ Conserve le fonctionnement existant 
+============================================================ -->
+<div class="modal fade modal-custom" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            
+            <!-- 🔹 En-tête de la modal : Modifiez le titre et l'icône ici -->
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                    </svg>
+                    Ajouter une langue
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            
+            <!-- 🔹 Corps de la modal : Formulaire Django -->
+            <div class="modal-body">
+                <!-- 
+                    ⚠️ NE PAS MODIFIER : 
+                    - L'action du formulaire 
+                    - Le token CSRF
+                    - Le rendu du formulaire (
+                -->
+                <form method="post" action="{% url 'langues' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Formulaire Django rendu automatiquement -->
+                    {{ form.as_p }}
+                    
+                    <!-- 🔹 Boutons d'action : Modifiez les textes si nécessaire -->
+                    <div class="d-flex justify-content-end mt-4 pt-3" style="border-top: 1px solid #e2e8f0;">
+                        <button type="button" class="btn btn-cancel mr-2" data-dismiss="modal">
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-submit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="mr-1" viewBox="0 0 16 16">
+                                <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
+                            </svg>
+                            Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

@@ -1,173 +1,1096 @@
 {% extends 'base.html' %}
 {% load static %}
-<!--<div class="container">-->
-<!--    <p class="text-center">Formations</p>-->
-<!--    &lt;!&ndash; Button trigger modal &ndash;&gt;-->
-<!--    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">-->
-<!--      Ajouter-->
-<!--    </button>-->
-
-<!--    <table class="table table-dark mt-5">-->
-<!--  <thead>-->
-<!--    <tr>-->
-<!--      <th scope="col">#</th>-->
-<!--      <th></th>-->
-<!--      <th scope="col">Formation</th>-->
-<!--      <th scope="col">Universite/Institut</th>-->
-<!--      <th scope="col">Degre</th>-->
-<!--      <th scope="col">Debut</th>-->
-<!--      <th scope="col">Fin</th>-->
-<!--      <th scope="col">Attestation</th>-->
-<!--    </tr>-->
-<!--  </thead>-->
-<!--  {% for formation in formations %}-->
-<!--  <tbody>-->
-<!--    <tr>-->
-<!--      <th scope="row"></th>-->
-<!--      <td><a href="{% url 'remove-formation' formation.pk %}" style="color:red;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">-->
-<!--  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>-->
-<!--  <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>-->
-<!--</svg></a></td>-->
-<!--      <td>{{ formation.formation }}</td>-->
-<!--      <td>{{ formation.universite_institution }}</td>-->
-<!--      <td>{{ formation.niveau_degre }}</td>-->
-<!--      <td>{{ formation.datedebut }}</td>-->
-<!--      <td>{{ formation.datefin }}</td>-->
-<!--      <td>-->
-<!--          <a href="{{ formation.diplome_attestation.url }}" style="color:red;" target="_blank">lien pour télécharger</a>-->
-<!--      </td>-->
-<!--    </tr>-->
-
-<!--  </tbody>-->
-<!--  {% endfor %}-->
-<!--</table>-->
-
-
-
-
-
-
-
-<!--    &lt;!&ndash; Modal &ndash;&gt;-->
-<!--    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">-->
-<!--      <div class="modal-dialog">-->
-<!--        <div class="modal-content">-->
-<!--          <div class="modal-header">-->
-<!--            <h5 class="modal-title" id="exampleModalLabel">Formations</h5>-->
-<!--            <button type="button" class="close" data-dismiss="modal" aria-label="Close">-->
-<!--              <span aria-hidden="true">&times;</span>-->
-<!--            </button>-->
-<!--          </div>-->
-
-<!--          <div class="modal-body">-->
-<!--            <form method="post" id="myForm" action="{% url 'formations' %}" enctype="multipart/form-data" >-->
-<!--                  {% csrf_token %}-->
-
-<!--                  {{ form.as_p }}-->
-<!--              <button type="submit" class="btn btn-primary">Ajouter</button>-->
-<!--              </form>-->
-
-
-<!--          </div>-->
-
-
-
-<!--          <div class="modal-footer">-->
-<!--            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>-->
-
-<!--          </div>-->
-
-<!--        </div>-->
-<!--      </div>-->
-<!--    </div>-->
-
-<!--</div>-->
-
 
 {% block content %}
-<div class="container">
-    <a href="{% url 'menu' %}" style="font-size:20px"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16">
-  <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
-</svg> Retour au Menu</a>
-    <p class="text-center">Formations</p>
-    <!-- Button trigger modal -->
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-      Ajouter
-    </button>
 
-    <table class="table table-dark mt-5">
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-      <th></th>
-      <th scope="col">Formation</th>
-      <th scope="col">Universite/Institut</th>
-      <th scope="col">Degre</th>
-      <th scope="col">Debut</th>
-      <th scope="col">Fin</th>
-      <th scope="col">Attestation</th>
-    </tr>
-  </thead>
-  {% for formation in formations %}
-  <tbody>
-    <tr>
-      <th scope="row"></th>
-      <td><a href="{% url 'remove-formation' formation.pk %}" style="color:red;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-  <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
-</svg></a></td>
-      <td>{{ formation.formation }}</td>
-      <td>{{ formation.universite_institution }}</td>
-      <td>{{ formation.niveau_degre }}</td>
-      <td>{{ formation.datedebut }}</td>
-      <td>{{ formation.datefin }}</td>
-      <td>
-          <a href="{{ formation.diplome_attestation.url }}" style="color:red;" target="_blank">lien pour télécharger</a>
-      </td>
-    </tr>
+<!-- ============================================================== -->
+<!--  STYLES PERSONNALISÉS - THÈME MODERNE                        -->
+<!-- ============================================================== -->
+<!--  Ce bloc contient tous les styles CSS personnalisés          -->
+<!--  Modifiable: Variables CSS pour changer le thème global      -->
+<!-- ============================================================== -->
+<style>
+    /* ============================================================ */
+    /*  VARIABLES CSS - PALETTE DE COULEURS                       */
+    /* Modifiez ces valeurs pour personnaliser tout le thème        */
+    /* ============================================================ */
+    :root {
+        /* Couleurs principales */
+        --primary-gradient-start: #667eea;
+        --primary-gradient-end: #764ba2;
+        --primary-color: #667eea;
+        --primary-hover: #5a67d8;
+        
+        /* Couleurs d'accent */
+        --success-gradient-start: #11998e;
+        --success-gradient-end: #38ef7d;
+        --success-color: #11998e;
+        
+        /* Couleurs de danger */
+        --danger-color: #ff6b6b;
+        --danger-hover: #ee5a5a;
+        
+        /* Couleurs neutres */
+        --dark-bg: #1a1a2e;
+        --dark-secondary: #16213e;
+        --text-primary: #2d3748;
+        --text-secondary: #718096;
+        --text-muted: #a0aec0;
+        
+        /* Effets */
+        --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        --card-shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.15);
+        --button-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        
+        /* Espacements */
+        --border-radius-sm: 0.5rem;
+        --border-radius-md: 0.75rem;
+        --border-radius-lg: 1rem;
+        --border-radius-xl: 1.5rem;
+    }
 
-  </tbody>
-  {% endfor %}
-</table>
+    /* ============================================================ */
+    /*  ANIMATIONS GLOBALES                                       */
+    /* Modifiable: Durée, type d'easing, délai                      */
+    /* ============================================================ */
+    
+    /* Animation d'entrée avec fondu et glissement */
+    .fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Animation de pulsation subtile pour les éléments interactifs */
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+    
+    /* Animation de brillance sur les boutons */
+    @keyframes shimmer {
+        0% { background-position: -200% center; }
+        100% { background-position: 200% center; }
+    }
 
+    /* ============================================================ */
+    /*  BOUTON RETOUR - Navigation                                -->
+    /* Modifiable: Couleurs, icône, taille, animation               */
+    /* ============================================================ */
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        border-radius: var(--border-radius-lg);
+        transition: var(--transition-smooth);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    
+    .btn-back:hover {
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+        transform: translateX(-5px);
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    }
+    
+    .btn-back svg {
+        transition: transform 0.3s ease;
+    }
+    
+    .btn-back:hover svg {
+        transform: translateX(-4px);
+    }
 
+    /* ============================================================ */
+    /*  CARTE PRINCIPALE - Conteneur principal                    */
+    /* Modifiable: Ombre, border-radius, background                 */
+    /* ============================================================ */
+    .main-card {
+        border: none;
+        border-radius: var(--border-radius-xl);
+        background: #fff;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        transition: var(--transition-smooth);
+    }
+    
+    .main-card:hover {
+        box-shadow: var(--card-shadow-hover);
+    }
 
+    /* ============================================================ */
+    /* 🏷️ EN-TÊTE DE CARTE - Header avec dégradé                    */
+    /* Modifiable: Dégradé, padding, pattern de fond                */
+    /* ============================================================ */
+    .card-header-custom {
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        padding: 1.75rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Pattern décoratif en arrière-plan du header */
+    .card-header-custom::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    
+    .card-header-custom::after {
+        content: '';
+        position: absolute;
+        bottom: -60%;
+        left: -10%;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
 
+    /* ============================================================ */
+    /*  TITRE DE LA SECTION                                       */
+    /* Modifiable: Taille police, icône, espacement                 */
+    /* ============================================================ */
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .section-title .icon-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: var(--border-radius-md);
+        backdrop-filter: blur(10px);
+    }
+    
+    /* Badge compteur élégant */
+    .badge-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 0.75rem;
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(10px);
+        border-radius: 2rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #fff;
+        margin-left: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
 
+    /* ============================================================ */
+    /*  BOUTON AJOUTER - Call to action principal                 */
+    /* Modifiable: Dégradé, taille, animation, icône                */
+    /* ============================================================ */
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.85rem 1.75rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #fff;
+        background: linear-gradient(135deg, var(--success-gradient-start) 0%, var(--success-gradient-end) 100%);
+        border: none;
+        border-radius: var(--border-radius-lg);
+        box-shadow: 0 4px 20px rgba(17, 153, 142, 0.4);
+        transition: var(--transition-smooth);
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+    }
+    
+    /* Effet de brillance au survol */
+    .btn-add::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .btn-add:hover::before {
+        left: 100%;
+    }
+    
+    .btn-add:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(17, 153, 142, 0.5);
+        color: #fff;
+    }
+    
+    .btn-add:active {
+        transform: translateY(-1px);
+    }
+    
+    .btn-add svg {
+        transition: transform 0.3s ease;
+    }
+    
+    .btn-add:hover svg {
+        transform: rotate(90deg);
+    }
 
+    /* ============================================================ */
+    /*  TABLEAU DES DONNÉES                                       */
+    /* Modifiable: Couleurs header, hover, espacements              */
+    /* ============================================================ */
+    .table-wrapper {
+        padding: 0;
+        overflow: hidden;
+    }
+    
+    .table-custom {
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    
+    /* En-tête du tableau */
+    .table-custom thead th {
+        background: var(--dark-bg);
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 1.1rem 1rem;
+        border: none;
+        position: relative;
+    }
+    
+    /* Ligne de séparation colorée sous le header */
+    .table-custom thead tr {
+        border-bottom: 3px solid var(--primary-color);
+    }
+    
+    /* Lignes du tableau */
+    .table-custom tbody tr {
+        background: #fff;
+        transition: var(--transition-smooth);
+    }
+    
+    .table-custom tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+    
+    .table-custom tbody tr:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        transform: scale(1.005);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .table-custom tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-top: 1px solid #edf2f7;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+    }
+    
+    /* Première colonne (actions) avec style spécial */
+    .table-custom tbody td:first-child {
+        text-align: center;
+    }
+    
+    /* Mise en valeur du nom de formation */
+    .formation-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        display: block;
+    }
+    
+    .formation-subtitle {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
 
-    <!-- Modal -->
-    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Formations</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
+    /* ============================================================ */
+    /*  BADGES ET ÉTIQUETTES                                      */
+    /* Modifiable: Couleurs, border-radius, taille                  */
+    /* ============================================================ */
+    .badge-niveau {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        border-radius: 2rem;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+    
+    /* Variantes de badges pour différents niveaux */
+    .badge-niveau.niveau-master {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .badge-niveau.niveau-licence {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .badge-niveau.niveau-doctorat {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+
+    /* ============================================================ */
+    /*  BOUTON SUPPRIMER                                          */
+    /* Modifiable: Couleur, taille, animation                       */
+    /* ============================================================ */
+    .btn-delete {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        color: var(--danger-color);
+        background: rgba(255, 107, 107, 0.1);
+        border: 2px solid transparent;
+        border-radius: var(--border-radius-md);
+        transition: var(--transition-smooth);
+        text-decoration: none;
+    }
+    
+    .btn-delete:hover {
+        color: #fff;
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        text-decoration: none;
+    }
+    
+    .btn-delete svg {
+        transition: transform 0.2s ease;
+    }
+    
+    .btn-delete:hover svg {
+        transform: scale(1.1);
+    }
+
+    /* ============================================================ */
+    /*  LIEN DE TÉLÉCHARGEMENT                                    */
+    /* Modifiable: Couleurs, icône, animation                       */
+    /* ============================================================ */
+    .download-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 2rem;
+        text-decoration: none;
+        transition: var(--transition-smooth);
+    }
+    
+    .download-link:hover {
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        border-color: transparent;
+        text-decoration: none;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .download-link svg {
+        transition: transform 0.3s ease;
+    }
+    
+    .download-link:hover svg {
+        transform: translateY(2px);
+    }
+
+    /* ============================================================ */
+    /*  ÉTAT VIDE - Aucune donnée                                 */
+    /* Modifiable: Icône, textes, couleurs                          */
+    /* ============================================================ */
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+    }
+    
+    .empty-state-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100px;
+        height: 100px;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-radius: 50%;
+        animation: pulse 2s infinite ease-in-out;
+    }
+    
+    .empty-state-icon svg {
+        color: var(--primary-color);
+        opacity: 0.7;
+    }
+    
+    .empty-state h5 {
+        color: var(--text-primary);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    /* ============================================================ */
+    /*  PIED DE CARTE                                             */
+    /* Modifiable: Couleur de fond, bordure, padding                */
+    /* ============================================================ */
+    .card-footer-custom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .footer-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+    
+    .footer-info svg {
+        color: var(--primary-color);
+    }
+
+    /* ============================================================ */
+    /*  MODAL PERSONNALISÉE                                       */
+    /* Modifiable: Taille, couleurs, animations                     */
+    /* ============================================================ */
+    .modal-custom .modal-content {
+        border: none;
+        border-radius: var(--border-radius-xl);
+        overflow: hidden;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+    }
+    
+    /* Header de la modal avec dégradé */
+    .modal-custom .modal-header {
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        padding: 1.5rem 2rem;
+        border: none;
+        position: relative;
+    }
+    
+    /* Pattern décoratif dans le header modal */
+    .modal-custom .modal-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 150px;
+        height: 150px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    
+    .modal-custom .modal-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.25rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .modal-custom .modal-title .icon-circle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: var(--border-radius-md);
+        backdrop-filter: blur(10px);
+    }
+    
+    /* Bouton fermer stylisé */
+    .modal-custom .close {
+        position: relative;
+        z-index: 1;
+        color: #fff;
+        opacity: 0.8;
+        text-shadow: none;
+        font-size: 1.75rem;
+        font-weight: 300;
+        transition: var(--transition-smooth);
+    }
+    
+    .modal-custom .close:hover {
+        opacity: 1;
+        transform: rotate(90deg);
+    }
+    
+    /* Corps de la modal */
+    .modal-custom .modal-body {
+        padding: 2rem;
+        background: #fff;
+    }
+    
+    /* ============================================================ */
+    /*  FORMULAIRE DANS LA MODAL                                  */
+    /* Modifiable: Style des champs, labels, focus                  */
+    /* ============================================================ */
+    .form-wrapper p {
+        margin-bottom: 1.25rem;
+    }
+    
+    .form-wrapper label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .form-wrapper input[type="text"],
+    .form-wrapper input[type="date"],
+    .form-wrapper input[type="file"],
+    .form-wrapper select,
+    .form-wrapper textarea {
+        width: 100%;
+        padding: 0.85rem 1.1rem;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: var(--border-radius-md);
+        transition: var(--transition-smooth);
+    }
+    
+    .form-wrapper input:focus,
+    .form-wrapper select:focus,
+    .form-wrapper textarea:focus {
+        outline: none;
+        background: #fff;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+    }
+    
+    .form-wrapper input::placeholder {
+        color: var(--text-muted);
+    }
+
+    /* Footer de la modal */
+    .modal-custom .modal-footer {
+        background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+        border-top: 1px solid #e2e8f0;
+        padding: 1rem 2rem;
+    }
+    
+    .modal-custom .modal-footer small {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+    }
+
+    /* ============================================================ */
+    /*  BOUTONS DE LA MODAL                                       */
+    /* Modifiable: Couleurs, tailles, animations                    */
+    /* ============================================================ */
+    .btn-modal-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        border-radius: var(--border-radius-md);
+        transition: var(--transition-smooth);
+    }
+    
+    .btn-modal-cancel:hover {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+        background: rgba(255, 107, 107, 0.05);
+    }
+    
+    .btn-modal-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.75rem 1.75rem;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        border: none;
+        border-radius: var(--border-radius-md);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        transition: var(--transition-smooth);
+    }
+    
+    .btn-modal-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+        color: #fff;
+    }
+    
+    .btn-modal-submit svg {
+        transition: transform 0.3s ease;
+    }
+    
+    .btn-modal-submit:hover svg {
+        transform: scale(1.2);
+    }
+
+    /* ============================================================ */
+    /*  RESPONSIVE DESIGN                                         */
+    /* Adaptations pour tablettes et mobiles                        */
+    /* ============================================================ */
+    @media (max-width: 992px) {
+        .card-header-custom {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+        
+        .section-title {
+            justify-content: center;
+        }
+        
+        .btn-add {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .container {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        
+        .card-header-custom {
+            padding: 1.25rem;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+        }
+        
+        .section-title .icon-wrapper {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .table-custom thead th {
+            font-size: 0.65rem;
+            padding: 0.75rem 0.5rem;
+        }
+        
+        .table-custom tbody td {
+            padding: 0.75rem 0.5rem;
+            font-size: 0.8rem;
+        }
+        
+        .download-link {
+            padding: 0.35rem 0.6rem;
+            font-size: 0.7rem;
+        }
+        
+        .download-link span {
+            display: none;
+        }
+        
+        .badge-niveau {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.65rem;
+        }
+        
+        .modal-custom .modal-body {
+            padding: 1.25rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .btn-back {
+            width: 100%;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-state {
+            padding: 2.5rem 1rem;
+        }
+        
+        .empty-state-icon {
+            width: 80px;
+            height: 80px;
+        }
+    }
+</style>
+
+<!-- ============================================================== -->
+<!-- 🔹 CONTENEUR PRINCIPAL DE LA PAGE                              -->
+<!-- Modifiable: Largeur avec container/container-fluid             -->
+<!-- Modifiable: Espacement vertical avec py-1 à py-5               -->
+<!-- ============================================================== -->
+<div class="container py-4">
+
+    <!-- ========================================================== -->
+    <!--  BOUTON RETOUR - Navigation vers le menu                 -->
+    <!-- Modifiable: Texte, icône (SVG), URL     -->
+    <!-- ========================================================== -->
+    <a href="{% url 'menu' %}" class="btn-back mb-4 fade-in-up">
+        <!-- Icône flèche - Remplaçable par une autre icône SVG -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+        </svg>
+        Retour au Menu
+    </a>
+
+    <!-- ========================================================== -->
+    <!--  CARTE PRINCIPALE - Conteneur du tableau et actions      -->
+    <!-- Modifiable: Classes shadow, border-radius via CSS          -->
+    <!-- ========================================================== -->
+    <div class="card main-card fade-in-up" style="animation-delay: 0.1s;">
+        
+        <!-- ====================================================== -->
+        <!--  EN-TÊTE DE LA CARTE                                 -->
+        <!-- Contient: Titre + Badge compteur + Bouton Ajouter      -->
+        <!-- Modifiable: Dégradé, icône, texte du titre             -->
+        <!-- ====================================================== -->
+        <div class="card-header card-header-custom d-flex justify-content-between align-items-center flex-wrap">
+            
+            <!-- Titre avec icône et compteur -->
+            <h4 class="section-title">
+                <!-- Icône dans un cercle décoratif -->
+                <span class="icon-wrapper">
+                    <!-- 🔧 Changez cette icône SVG pour personnaliser -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917l-7.5-3.5Z"/>
+                        <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466 4.176 9.032Z"/>
+                    </svg>
+                </span>
+                
+                <!-- Texte du titre - Modifiable -->
+                Mes Formations
+                
+                <!-- Badge compteur dynamique -->
+                <span class="badge-count">{{ formations|length }}</span>
+            </h4>
+            
+            <!-- ================================================== -->
+            <!--  BOUTON AJOUTER UNE FORMATION                    -->
+            <!--  Conservez data-target="#exampleModal"           -->
+            <!-- Modifiable: Texte, icône, couleurs via CSS         -->
+            <!-- ================================================== -->
+            <button type="button" 
+                    class="btn btn-add" 
+                    data-toggle="modal" 
+                    data-target="#exampleModal">
+                <!-- Icône plus -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                </svg>
+                Ajouter une formation
             </button>
-          </div>
-
-          <div class="modal-body">
-            <form method="post" id="myForm" action="{% url 'formations' %}" enctype="multipart/form-data" >
-                  {% csrf_token %}
-
-                  {{ form.as_p }}
-              <button type="submit" class="btn btn-primary">Ajouter</button>
-              </form>
-
-
-          </div>
-
-
-
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
-
-          </div>
-
         </div>
-      </div>
+
+        <!-- ====================================================== -->
+        <!--  CORPS DE LA CARTE - TABLEAU DES FORMATIONS          -->
+        <!-- ====================================================== -->
+        <div class="card-body p-0 table-wrapper">
+            
+            <!-- Conteneur responsive pour scroll horizontal mobile -->
+            <div class="table-responsive">
+                
+                <!-- ============================================== -->
+                <!--  TABLEAU DES DONNÉES                         -->
+                <!--  Conservez la structure pour la boucle Django -->
+                <!-- Modifiable: Colonnes, en-têtes, styles         -->
+                <!-- ============================================== -->
+                <table class="table table-custom mb-0">
+                    
+                    <!-- En-tête du tableau avec icônes -->
+                    <thead>
+                        <tr>
+                            <!-- Colonne Actions -->
+                            <th scope="col" style="width: 60px;" class="text-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/>
+                                </svg>
+                            </th>
+                            <th scope="col">Formation</th>
+                            <th scope="col">Établissement</th>
+                            <th scope="col">Niveau</th>
+                            <th scope="col">Début</th>
+                            <th scope="col">Fin</th>
+                            <th scope="col">Document</th>
+                        </tr>
+                    </thead>
+                    
+                    <!-- ========================================== -->
+                    <!--  CORPS DU TABLEAU - BOUCLE DJANGO        -->
+                    <!--  NE PAS MODIFIER la syntaxe    -->
+                    <!-- ========================================== -->
+                    <tbody>
+                        {% for formation in formations %}
+                        <tr>
+                            <!-- ================================== -->
+                            <!--  COLONNE ACTION - SUPPRESSION   -->
+                            <!--  Conservez l'URL Django intacte  -->
+                            <!-- ================================== -->
+                            <td class="text-center">
+                                <a href="{% url 'remove-formation' formation.pk %}" 
+                                   class="btn-delete" 
+                                   title="Supprimer cette formation"
+                                   onclick="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer cette formation ?\n\nCette action est irréversible.');">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                                        <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                                    </svg>
+                                </a>
+                            </td>
+                            
+                            <!-- Nom de la formation (en gras) -->
+                            <td>
+                                <span class="formation-name">{{ formation.formation }}</span>
+                            </td>
+                            
+                            <!-- Établissement -->
+                            <td>{{ formation.universite_institution }}</td>
+                            
+                            <!-- Niveau/Degré avec badge coloré -->
+                            <td>
+                                <span class="badge-niveau">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917l-7.5-3.5Z"/>
+                                    </svg>
+                                    {{ formation.niveau_degre }}
+                                </span>
+                            </td>
+                            
+                            <!-- Date de début -->
+                            <td>{{ formation.datedebut }}</td>
+                            
+                            <!-- Date de fin -->
+                            <td>{{ formation.datefin }}</td>
+                            
+                            <!-- ================================== -->
+                            <!-- COLONNE TÉLÉCHARGEMENT          -->
+                            <!-- Conservez l'URL du fichier      -->
+                            <!-- ================================== -->
+                            <td>
+                                <a href="{{ formation.diplome_attestation.url }}" 
+                                   class="download-link" 
+                                   target="_blank" 
+                                   title="Télécharger l'attestation">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                                    </svg>
+                                    <span>Télécharger</span>
+                                </a>
+                            </td>
+                        </tr>
+                        
+                        {% empty %}
+                        <!-- ====================================== -->
+                        <!-- 📭 ÉTAT VIDE - Aucune formation        -->
+                        <!-- Affiché quand la liste est vide        -->
+                        <!-- Modifiable: Icône, textes, couleurs    -->
+                        <!-- ====================================== -->
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <div class="empty-state-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917l-7.5-3.5Z"/>
+                                        <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466 4.176 9.032Z"/>
+                                    </svg>
+                                </div>
+                                <h5>Aucune formation enregistrée</h5>
+                                <p>Commencez par ajouter votre première formation en cliquant sur le bouton "Ajouter une formation" ci-dessus.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ====================================================== -->
+        <!-- 👣 PIED DE CARTE - Informations récapitulatives        -->
+        <!-- Modifiable: Texte, icône, mise en page                 -->
+        <!-- ====================================================== -->
+        <div class="card-footer-custom">
+            <div class="footer-info">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                </svg>
+                <span>Total : <strong>{{ formations|length }}</strong> formation(s) enregistrée(s)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!--  MODAL D'AJOUT DE FORMATION                              -->
+    <!--  IMPORTANT: Conservez l'ID "exampleModal"                -->
+    <!--  IMPORTANT: Conservez l'action du formulaire             -->
+    <!-- Modifiable: Couleurs, textes, taille (modal-lg/modal-xl)   -->
+    <!-- ========================================================== -->
+    <div class="modal fade modal-custom" 
+         id="exampleModal" 
+         tabindex="-1" 
+         aria-labelledby="exampleModalLabel" 
+         aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                
+                <!-- ============================================== -->
+                <!--  EN-TÊTE DE LA MODAL                         -->
+                <!-- Modifiable: Titre, icône, couleur de fond      -->
+                <!-- ============================================== -->
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">
+                        <!-- Icône dans un cercle -->
+                        <span class="icon-circle">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                            </svg>
+                        </span>
+                        Ajouter une nouvelle formation
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <!-- ============================================== -->
+                <!--  CORPS DE LA MODAL - FORMULAIRE              -->
+                <!--  NE PAS MODIFIER: action, method, enctype    -->
+                <!--  NE PAS SUPPRIMER:          -->
+                <!-- ============================================== -->
+                <div class="modal-body">
+                    <form method="post" 
+                          id="myForm" 
+                          action="{% url 'formations' %}" 
+                          enctype="multipart/form-data">
+                        
+                        <!-- Token CSRF obligatoire pour Django -->
+                        {% csrf_token %}
+                        
+                        <!-- ====================================== -->
+                        <!-- 🔹 CHAMPS DU FORMULAIRE DJANGO         -->
+                        <!-- Le rendu {{ form.as_p }} génère les    -->
+                        <!-- champs automatiquement. Pour plus de   -->
+                        <!-- contrôle, utilisez    -->
+                        <!-- ====================================== -->
+                        <div class="form-wrapper">
+                            {{ form.as_p }}
+                        </div>
+                        
+                        <!-- ====================================== -->
+                        <!--  BOUTONS D'ACTION DU FORMULAIRE      -->
+                        <!-- Modifiable: Textes, icônes, couleurs   -->
+                        <!-- ====================================== -->
+                        <div class="d-flex justify-content-end align-items-center mt-4 pt-3 border-top">
+                            <!-- Bouton Annuler -->
+                            <button type="button" 
+                                    class="btn btn-modal-cancel mr-3" 
+                                    data-dismiss="modal">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                                </svg>
+                                Annuler
+                            </button>
+                            
+                            <!-- Bouton Enregistrer -->
+                            <button type="submit" class="btn btn-modal-submit">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
+                                </svg>
+                                Enregistrer la formation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- 👣 PIED DE LA MODAL                            -->
+                <!-- Modifiable: Message d'aide, icône              -->
+                <!-- ============================================== -->
+                <div class="modal-footer">
+                    <small>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                            <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                        </svg>
+                        Remplissez tous les champs obligatoires avant de soumettre
+                    </small>
+                </div>
+                
+            </div>
+        </div>
     </div>
 
 </div>
+
 {% endblock content %}
